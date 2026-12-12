@@ -50,6 +50,19 @@ jobs:
           expected="${RELEASE_TAG#v}"
           actual="$(node scripts/check-version.mjs --print)"
           test "$actual" = "$expected"
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: ""
+      - name: Require strict dependency acceptance before building tagged artifacts
+        run: |
+          cargo install cargo-deny --locked --version 0.20.2
+          cargo deny --locked check licenses
+          cargo deny --locked check advisories -D unmaintained -D unsound
+          npm ci --prefix frontend
+          npm run license:check --prefix frontend
+          node scripts/check-vendored-glib-advisories.mjs
+          node --test scripts/release-workflow.test.mjs scripts/release-assets.test.mjs
 
   build-linux:
     needs: validate-tag

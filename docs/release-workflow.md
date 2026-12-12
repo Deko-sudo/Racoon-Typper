@@ -14,7 +14,8 @@ does not validate a newer source tree.
 
 A maintainer runs **Release candidate** manually and supplies an existing immutable tag such as `v1.2.3`.
 
-The workflow checks tag/version, resolves the tag to one commit and checks out
+The workflow first enforces the strict license/advisory and vendor-source gates;
+manual dispatch cannot bypass a failed G5 check. It checks tag/version, resolves the tag to one commit and checks out
 that commit for Linux, Windows and Mac Intel/ARM builds. Linux uses Ubuntu 24.04.
 Draft creation waits for deb/AppImage/Fedora RPM restart checks and native
 Windows/Mac EN typing, repeat, abort, PNG and OS image-clipboard acceptance.

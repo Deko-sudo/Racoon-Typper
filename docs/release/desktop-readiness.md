@@ -11,7 +11,8 @@ New integration CI must be attributed to its own commit/run.
 - Mac UI actions search owned windows, require a unique AXButton and verify PID.
   A read-only selector check rejects a menu target before full UI actions.
   PR Mac UI acceptance is required after the separate strict package jobs.
-- The RC validates the tag/version once, exports its commit, and checks out that
+- The RC enforces the unchanged strict license/advisory/source gates before builds.
+  It validates the tag/version once, exports its commit, and checks out that
   commit for all builds/smokes. Ubuntu build/runtime is pinned to 24.04.
 - Tagged builds cover Linux deb/RPM/AppImage, Windows x64 NSIS and Mac Intel/ARM
   app/DMG. Fedora RPM install/restart and native Windows/Mac EN repeat/abort,

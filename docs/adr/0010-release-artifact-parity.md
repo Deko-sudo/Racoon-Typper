@@ -16,6 +16,7 @@ The Mac controller also previously selected the system Restart menu item.
 
 ## Decision
 
+Require fresh strict dependency/license/source gates before any package build.
 Resolve a validated tag to one commit and use it in every dependent checkout.
 Add Intel/ARM DMG builds and guarded native UI acceptance, plus RPM install and
 restart in the existing pinned Fedora runtime. Keep builds and publication

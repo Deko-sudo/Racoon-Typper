@@ -33,3 +33,9 @@ test('promotion verifies the draft inventory before PATCH and does not interpola
   assert.doesNotMatch(promotion, /tag='\$\{\{ inputs\.tag \}\}'/);
   assert.doesNotMatch(workflow, /runs-on: ubuntu-latest/);
 });
+test('a manually dispatched RC cannot bypass the strict dependency gate', () => {
+  const validation = job('validate-tag');
+  assert.match(validation, /cargo deny --locked check advisories -D unmaintained -D unsound/);
+  assert.match(validation, /cargo deny --locked check licenses/);
+  assert.match(validation, /npm run license:check --prefix frontend/);
+});
