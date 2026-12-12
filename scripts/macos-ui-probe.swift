@@ -48,7 +48,9 @@ func waitFor(_ name: String, role: String? = nil) throws -> AXUIElement {
         let matches = elements().filter {
             names($0).contains(name) && (role == nil || attribute($0, kAXRoleAttribute as CFString) as? String == role)
         }
-        try require(matches.count <= 1, "Ambiguous window control: \(name)")
+        // A heading and its static-text child can expose the same label.
+        // Uniqueness is required for actionable controls, not text reads.
+        try require(role == nil || matches.count <= 1, "Ambiguous window control: \(name)")
         if let element = matches.first { return element }
         Thread.sleep(forTimeInterval: 0.2)
     } while Date() < deadline

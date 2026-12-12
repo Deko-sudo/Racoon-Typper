@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # reuse only the exact packages built by the first experiment
 
 jobs:
   restart:
@@ -20,58 +21,51 @@ jobs:
             target: x86_64-apple-darwin
     name: Restart selector ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
-    env:
-      CARGO_BUILD_JOBS: 2
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          fetch-depth: 0 # exact old selector for the guarded red run
-      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
-        with:
-          toolchain: 1.96.0
-          rustflags: ""
-          target: ${{ matrix.target }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Check smoke harness and build the unchanged production source
-        run: |
-          python3 -m unittest discover -s scripts -p desktop_smoke_test.py -v
-          python3 -m unittest discover -s scripts -p macos_restart_test.py -v
-          npm ci --prefix frontend
-          npm run tauri:build:ci --prefix frontend -- --target ${{ matrix.target }}
-      - name: Record candidate provenance before UI experiments
+          fetch-depth: 0
+      - name: Wait for the unchanged production package from the first experiment
         env:
+          GH_TOKEN: ${{ github.token }}
           TARGET: ${{ matrix.target }}
         run: |
-          mkdir -p candidate-evidence
-          git rev-parse HEAD > candidate-evidence/source-commit.txt
-          git rev-parse 'HEAD^{tree}' > candidate-evidence/source-tree.txt
-          git show bea40176754915be8b108ed6f7ceea400f1b406c:scripts/macos-ui-probe.swift > candidate-evidence/baseline-probe.swift
-          python3 - <<'PY'
-          import hashlib, json, os, subprocess
-          from pathlib import Path
-          paths = ['crates', 'frontend', 'resources', 'Cargo.toml', 'Cargo.lock', 'licenses', 'deny.toml']
-          hashes = lambda ref: {p: subprocess.check_output(['git', 'rev-parse', f'{ref}:{p}'], text=True).strip() for p in paths}
-          baseline = hashes('bea40176754915be8b108ed6f7ceea400f1b406c')
-          assert hashes('HEAD') == baseline, 'This investigation must not change production code'
-          files = Path('target', os.environ['TARGET'], 'release/bundle/dmg').glob('*.dmg')
-          packages = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-          assert len(packages) == 1, 'Expected one DMG'
-          Path('candidate-evidence/provenance.json').write_text(json.dumps(dict(production_objects=baseline, packages=packages), indent=2)+'\n')
-          PY
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          for attempt in {1..60}; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48930080285/artifacts?name=restart-package-$TARGET" --jq '.total_count')
+            if [[ "$count" == 1 ]]; then exit 0; fi
+            sleep 20
+          done
+          echo 'Original build artifact unavailable; no UI claim made.' >&2
+          exit 1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: restart-package-${{ matrix.target }}
-          path: |
-            candidate-evidence/**
-            target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          run-id: 48930080285
+          github-token: ${{ github.token }}
+      - name: Verify the exact package and unchanged production objects
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          evidence = Path('candidate-evidence')
+          assert (evidence/'source-commit.txt').read_text().strip() == '8fd0e252215ceda9a0c375198305aea2b80d23be'
+          record = json.loads((evidence/'provenance.json').read_text())
+          for path, digest in record['production_objects'].items():
+              actual = subprocess.check_output(['git', 'rev-parse', f'HEAD:{path}'], text=True).strip()
+              assert actual == digest, f'Production source changed: {path}'
+          assert len(record['packages']) == 1
+          for name, digest in record['packages'].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, 'DMG checksum mismatch'
+          probe = subprocess.check_output(['git','show','bea40176754915be8b108ed6f7ceea400f1b406c:scripts/macos-ui-probe.swift'])
+          assert (evidence/'baseline-probe.swift').read_bytes() == probe
+          (evidence/'probe-commit.txt').write_text(subprocess.check_output(['git','rev-parse','HEAD'], text=True))
+          PY
+          python3 -m unittest discover -s scripts -p desktop_smoke_test.py -v
+          python3 -m unittest discover -s scripts -p macos_restart_test.py -v
       - name: Reproduce old selector with a read-only Restart interception
         run: |
           dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -name '*.dmg' -print -quit)
