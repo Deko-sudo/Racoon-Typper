@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       investigate_macos_ui:
-        description: Run the unfinished macOS UI investigation on disposable runners
+        description: Run native macOS UI acceptance on disposable runners
         type: boolean
         default: false
 
@@ -67,7 +67,9 @@ jobs:
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace
       - name: Test smoke failure paths without touching the application profile
-        run: ${{ matrix.python }} -m unittest discover -s scripts -p desktop_smoke_test.py -v
+        run: |
+          ${{ matrix.python }} -m unittest discover -s scripts -p desktop_smoke_test.py -v
+          ${{ matrix.python }} -m unittest discover -s scripts -p macos_restart_test.py -v
       - name: Build current production source using the platform override
         run: npm run tauri:build:ci --prefix frontend -- --target ${{ matrix.target }}
       - name: Install NSIS and verify window and database restart retention
@@ -134,13 +136,12 @@ jobs:
           retention-days: 14
 
   macos-ui:
-    if: github.event_name == 'workflow_dispatch' && inputs.investigate_macos_ui
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.investigate_macos_ui)
     concurrency:
       group: desktop-ui-research-${{ github.ref }}-${{ matrix.target }}
       cancel-in-progress: true
     # A controller/runner failure must not discard packages from the strict job.
     needs: desktop
-    continue-on-error: true # research only; inspect this job's actual conclusion
     strategy:
       fail-fast: false
       matrix:
@@ -149,7 +150,7 @@ jobs:
             target: aarch64-apple-darwin
           - runner: macos-15-intel
             target: x86_64-apple-darwin
-    name: UI investigation ${{ matrix.target }}
+    name: Native UI acceptance ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
@@ -175,7 +176,11 @@ jobs:
               if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:
                   raise SystemExit('Downloaded installer checksum mismatch')
           PY
-      - name: Investigate native macOS AX input, repeat, abort and PNG delivery
+      - name: Check Restart selection without performing the selected action
+        run: |
+          dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -type f -name '*.dmg' -print -quit)
+          python3 scripts/macos-restart-regression.py --current scripts/macos-ui-probe.swift --dmg "$dmg" --evidence candidate-evidence/macos-selection
+      - name: Verify native macOS AX input, repeat, abort and PNG delivery
         id: native-ui
         run: |
           dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -type f -name '*.dmg' -print -quit)
@@ -186,11 +191,13 @@ jobs:
           NATIVE_UI_OUTCOME: ${{ steps.native-ui.outcome }}
         run: |
           mkdir -p candidate-evidence/macos-ui
-          echo "macOS UI experiment: $NATIVE_UI_OUTCOME; manual hardware/DPI/paste gate remains pending" > candidate-evidence/macos-ui/outcome.txt
+          echo "macOS UI acceptance: $NATIVE_UI_OUTCOME; manual hardware/DPI/paste gate remains pending" > candidate-evidence/macos-ui/outcome.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: desktop-ui-evidence-${{ matrix.target }}
-          path: candidate-evidence/macos-ui/**
+          path: |
+            candidate-evidence/macos-ui/**
+            candidate-evidence/macos-selection/**
           if-no-files-found: warn
           retention-days: 14

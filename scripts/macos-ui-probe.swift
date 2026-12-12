@@ -25,8 +25,7 @@ func attribute(_ element: AXUIElement, _ name: CFString) -> CFTypeRef? {
     return AXUIElementCopyAttributeValue(element, name, &value) == .success ? value : nil
 }
 func children(_ element: AXUIElement) -> [AXUIElement] {
-    (attribute(element, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? []) +
-    (attribute(element, kAXWindowsAttribute as CFString) as? [AXUIElement] ?? [])
+    attribute(element, kAXChildrenAttribute as CFString) as? [AXUIElement] ?? []
 }
 func names(_ element: AXUIElement) -> [String] {
     [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute].compactMap {
@@ -34,28 +33,42 @@ func names(_ element: AXUIElement) -> [String] {
     }
 }
 func elements() -> [AXUIElement] {
-    var queue = [app]; var index = 0
+    // Application children include the Apple menu's immediate "Restart" item.
+    // Only search owned windows; never perform actions on application menus.
+    var queue = attribute(app, kAXWindowsAttribute as CFString) as? [AXUIElement] ?? []
+    var index = 0
     while index < queue.count && queue.count < 3000 {
         queue.append(contentsOf: children(queue[index])); index += 1
     }
     return queue
 }
-func waitFor(_ name: String) throws -> AXUIElement {
+func waitFor(_ name: String, role: String? = nil) throws -> AXUIElement {
     let deadline = Date().addingTimeInterval(20)
     repeat {
-        if let element = elements().first(where: { names($0).contains(name) }) { return element }
+        let matches = elements().filter {
+            names($0).contains(name) && (role == nil || attribute($0, kAXRoleAttribute as CFString) as? String == role)
+        }
+        // A heading and its static-text child can expose the same label.
+        // Uniqueness is required for actionable controls, not text reads.
+        try require(role == nil || matches.count <= 1, "Ambiguous window control: \(name)")
+        if let element = matches.first { return element }
         Thread.sleep(forTimeInterval: 0.2)
     } while Date() < deadline
     throw ProbeError(description: "AX control unavailable: \(name)")
 }
 func press(_ name: String) throws {
     phase("press \(name)")
-    try require(AXUIElementPerformAction(try waitFor(name), kAXPressAction as CFString) == .success,
+    let target = try waitFor(name, role: kAXButtonRole)
+    var owner: pid_t = 0
+    try require(AXUIElementGetPid(target, &owner) == .success && owner == pid,
+                "Control does not belong to the owned application")
+    phase("press verified window button \(name), owner=\(owner)")
+    try require(AXUIElementPerformAction(target, kAXPressAction as CFString) == .success,
                 "AX press failed: \(name)")
 }
 func typeTest() throws {
     phase("focus typing target")
-    let input = try waitFor("Type the displayed text")
+    let input = try waitFor("Type the displayed text", role: kAXTextAreaRole)
     try require(AXUIElementSetAttributeValue(app, kAXFrontmostAttribute as CFString, kCFBooleanTrue) == .success,
                 "Cannot bring application to foreground")
     try require(AXUIElementSetAttributeValue(input, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success,
