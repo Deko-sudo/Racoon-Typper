@@ -1,0 +1,87 @@
+name: macOS restart selector regression
+
+on:
+  push:
+    branches: [investigate/macos-restart]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restart:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+    name: Restart selector ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # exact old selector for the guarded red run
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: ""
+          target: ${{ matrix.target }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Check smoke harness and build the unchanged production source
+        run: |
+          python3 -m unittest discover -s scripts -p desktop_smoke_test.py -v
+          python3 -m unittest discover -s scripts -p macos_restart_test.py -v
+          npm ci --prefix frontend
+          npm run tauri:build:ci --prefix frontend -- --target ${{ matrix.target }}
+      - name: Record candidate provenance before UI experiments
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p candidate-evidence
+          git rev-parse HEAD > candidate-evidence/source-commit.txt
+          git rev-parse 'HEAD^{tree}' > candidate-evidence/source-tree.txt
+          git show bea40176754915be8b108ed6f7ceea400f1b406c:scripts/macos-ui-probe.swift > candidate-evidence/baseline-probe.swift
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          paths = ['crates', 'frontend', 'resources', 'Cargo.toml', 'Cargo.lock', 'licenses', 'deny.toml']
+          hashes = lambda ref: {p: subprocess.check_output(['git', 'rev-parse', f'{ref}:{p}'], text=True).strip() for p in paths}
+          baseline = hashes('bea40176754915be8b108ed6f7ceea400f1b406c')
+          assert hashes('HEAD') == baseline, 'This investigation must not change production code'
+          files = Path('target', os.environ['TARGET'], 'release/bundle/dmg').glob('*.dmg')
+          packages = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          assert len(packages) == 1, 'Expected one DMG'
+          Path('candidate-evidence/provenance.json').write_text(json.dumps(dict(production_objects=baseline, packages=packages), indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: restart-package-${{ matrix.target }}
+          path: |
+            candidate-evidence/**
+            target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+      - name: Reproduce old selector with a read-only Restart interception
+        run: |
+          dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -name '*.dmg' -print -quit)
+          python3 scripts/macos-restart-regression.py --baseline candidate-evidence/baseline-probe.swift --dmg "$dmg" --evidence candidate-evidence/selector-regression
+      - name: Verify fixed selector with native input, repeat, abort and PNG
+        run: |
+          dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -name '*.dmg' -print -quit)
+          bash scripts/macos-dmg-smoke.sh "$dmg" --ui-probe
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: restart-evidence-${{ matrix.target }}
+          path: candidate-evidence/**

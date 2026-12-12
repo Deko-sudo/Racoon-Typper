@@ -27,7 +27,7 @@ mounted=false
 probe_arguments=()
 evidence_directory=candidate-evidence/macos-runtime
 if [[ ${2:-} == --ui-probe ]]; then
-  swiftc scripts/macos-ui-probe.swift -o "$workspace/ui-probe"
+  swiftc "${MACOS_UI_PROBE_SOURCE:-scripts/macos-ui-probe.swift}" -o "$workspace/ui-probe"
   probe_arguments=(--ui-probe "$workspace/ui-probe")
   evidence_directory=candidate-evidence/macos-ui
 fi
