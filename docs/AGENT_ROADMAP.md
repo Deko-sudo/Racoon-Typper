@@ -1,12 +1,20 @@
-# Racoon Typper — Agent Roadmap (GPT-5.6 Terra / Hemes Agent)
+# Racoon Typper — Agent Roadmap: historical handoff
 
-Self-contained handoff brief. This document fully replaces any earlier
-conversation for the agent that receives it. Read it top to bottom and treat
-the repository as the source of truth for anything not covered here.
+The August handoff below is historical. It is not a new authorization or the
+current execution queue. Follow [ROADMAP.md](../ROADMAP.md), the user's current
+instructions and [desktop readiness](release/desktop-readiness.md).
+
+**Current reconciliation — 2026-12-12:** candidate metadata is 1.3.1, feature
+stores and live durable completion are implemented, whole-file restore is
+exposed through guarded Settings/IPC, and native EN repeat/PNG/clipboard has
+fixed-probe Intel/ARM evidence. Remaining work: tagged release acceptance,
+physical platform checks, retention policy, partial IPC contracts and remaining
+reporting slices. Flatpak runtime/distribution remains separate. Current code
+and CI evidence override dated task/checklist statements below.
 
 **Repo:** https://github.com/Deko-sudo/Racoon-Typper — branch `master`
-**Working copy:** `/home/yago/Desktop/racoon-typper` (mixed working tree shared with other agents)
-**Product version:** 1.1.0 (source: `[workspace.package]` in root `Cargo.toml`)
+**Historical working copy:** `/home/yago/Desktop/racoon-typper` (not a current checkout instruction)
+**Historical product version (August):** 1.1.0 (source: `[workspace.package]` in root `Cargo.toml`)
 **Commit author identity:** `Racoon Typper <racoon@typper.dev>`
 **Updated:** 2026-08-06 — verify the local `master` HEAD with `git log --oneline -1` before starting.
 
@@ -131,8 +139,8 @@ CI runs PR-checks on every push/PR (`ci.yml`); release artifacts are built only 
 
 | Task | Scope |
 |---|---|
-| **R.** IPC contract audit/typification | Enumerate every Tauri command, DTO and error envelope; add contract tests asserting stable surfaces; document the intended client/server boundaries per Gate G3. |
-| **S.** `App.svelte` decomposition (TD3) | Move interaction state into feature stores (Svelte); keep the backend-boundary model; no user-visible feature change; long-term phase 8 prep. |
+| **R.** IPC contract audit/typification — partial | Enumerate every Tauri command, DTO and error envelope; add contract tests asserting stable surfaces; document the intended client/server boundaries per Gate G3. |
+| **S.** `App.svelte` decomposition (TD3) — implemented | Session/settings/content stores exist. Preserve the accepted navigation/view shell and regression coverage. |
 
 ---
 

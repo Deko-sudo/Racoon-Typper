@@ -15,6 +15,11 @@ the unreleased candidate; it does not replace v1.3.1 assets or announce a releas
   copy an image to the OS clipboard, and report save/copy outcomes separately.
 - Build shared fixes for Linux deb/RPM/AppImage, Windows x64 NSIS and macOS Intel/
   Apple Silicon DMG/app. Windows embeds its offline WebView2 installer.
+- Fix the Mac UI test controller selecting an application-menu Restart item;
+  require owned window buttons and a read-only selection check before actions.
+- Add Mac Intel/ARM and Fedora RPM gates to tagged RC tooling, include DMGs in
+  detached signatures/checksums and require an exact schema-2 release inventory.
+  New tagged signing/promotion still requires maintainer acceptance.
 - Maintain the existing pinned dependency backports with source/provenance and
   optimized/advisory regression gates; no new runtime dependencies or migrations.
 

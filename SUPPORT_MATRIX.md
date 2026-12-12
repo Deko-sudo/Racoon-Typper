@@ -1,6 +1,6 @@
 # Support Matrix
 
-**Last reviewed:** 2026-10-22. Scope: unreleased desktop stability candidate.
+**Last reviewed:** 2026-12-12. Scope: unreleased desktop stability candidate.
 Version metadata `1.3.1` is not a claim that historical release assets contain
 these changes. Every candidate must record its exact source commit, artifact
 hash, build OS and runtime OS in its evidence manifest.
@@ -14,7 +14,7 @@ hash, build OS and runtime OS in its evidence manifest.
 | RPM x86_64 | Ubuntu-built RPM installed in a fresh Fedora 43 container; two launches, retained marker, integrity/FK | Verified Fedora userspace path; not every RPM distribution or hardware desktop |
 | Arch `PKGBUILD` | Recipe exists | Community recipe; source checksum/version must match a published immutable tag |
 | Windows x86_64 / NSIS | Native Windows Server 2022 CI: strict Clippy, workspace/frontend tests, install, visible native window and SQLite restart retention | Experimental; physical Windows 10/11, DPI, RU/EN and clipboard acceptance remain manual |
-| macOS Intel / Apple Silicon, `.app` / DMG | Native macOS 15.7.9 CI on both architectures: tests, DMG/app and window/SQLite restart; configured minimum OS 13.3 | Experimental; no macOS 13.3, hardware, Developer ID or notarization claim |
+| macOS Intel / Apple Silicon, `.app` / DMG | Native macOS 15 CI on both architectures: tests, DMG/app and window/SQLite restart; fixed-probe native EN repeat/abort/PNG/image-clipboard evidence; configured minimum OS 13.3 | Experimental; no macOS 13.3, hardware, Developer ID or notarization claim |
 | Linux ARM, Flatpak | No verified candidate install/runtime | Unsupported / pending separate work |
 
 A container install validates its userspace and package path, not a full desktop
@@ -48,5 +48,6 @@ through restart/upgrade, applicable restore tests and an uninstall/rollback plan
 See [candidate procedure](docs/release/linux-candidate.md) and
 [release checklist](RELEASE_CHECKLIST.md). Canonical CI targets `main`/`master`
 PRs/pushes; the separate desktop candidate workflow accepts PRs to any base.
-Branch existence is not proof of CI success. The optional native Windows/macOS UI
-experiment records its own outcome and cannot replace the manual acceptance gate.
+Branch existence is not proof of CI success. PR Mac native UI acceptance is required after strict package jobs and begins with a read-only selector guard; manual dispatch can omit it explicitly. Windows optional UI results remain separate. Neither automation path replaces physical acceptance.
+
+The tag-driven RC now wires both Macs and Fedora RPM/native UI gates, DMG detached signatures and schema-2 inventory. A new tagged run is still pending the release decision; detached signatures do not imply OS developer signing/notarization. See [desktop readiness](docs/release/desktop-readiness.md).
