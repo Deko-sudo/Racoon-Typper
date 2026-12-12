@@ -92,3 +92,10 @@ planned architecture debt, not a newly reproduced runtime defect.
 
 See [desktop readiness](docs/release/desktop-readiness.md). No new tag/release,
 Developer ID, notarization, hardware layout or real paste pass is claimed.
+
+- **DD5 — fresh advisory gate (open, 2026-12-12):** the unchanged lockfile
+  now fails nine RustSec checks across chrono/cookie/libsqlite3-sys/rustix/
+  serde_json/tokio/url. This includes an unmaintained notice, vulnerabilities
+  and unsound APIs; graph presence does not prove app reachability. SQLite
+  requires coupled rusqlite/refinery review; chrono has no patched version.
+  See [scan and bounded follow-up](docs/dependencies/advisory-review-2026-12.md).

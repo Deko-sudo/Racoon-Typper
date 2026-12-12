@@ -35,6 +35,11 @@ been performed by this integration; no tag, draft, promotion or release is made.
 
 ## Still required
 
+The [fresh dependency advisory gate](../dependencies/advisory-review-2026-12.md)
+is currently failed on the unchanged lockfile. Resolve it separately before
+release; local license success is not an advisory pass.
+
+
 1. Review integration CI on the exact candidate commit.
 2. Physical Windows/macOS RU/EN, repeat/abort, cursor/resize/DPI and real
    Ctrl+V/Cmd+V paste acceptance on exact package hashes. macOS 13.3 is untested.

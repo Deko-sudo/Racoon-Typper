@@ -23,6 +23,7 @@ for the integration scope and validation boundaries.
 | Data lifecycle | Whole-file restore UI, private validation, snapshots/journal recovery and five completed-copy cleanup are implemented | Interrupted-record retention remains a documented policy/enforcement decision |
 | Desktop QA | Safe window/AXButton selection is integrated; PR Mac UI acceptance is required and guarded before actions | Physical RU/EN, DPI and real paste still need manual acceptance |
 | Release pipeline | Validated commit builds Linux/Windows/Mac Intel+ARM; RPM/native UI gates, DMG signatures, manifest and checksums are wired | Run a new immutable-tag RC after choosing the version/keys; no tagged run or release is claimed here |
+| G5 fresh dependency review | December CI reports nine advisory errors across seven locked crates; license validation itself passes | Resolve the separate [dependency blocker](docs/dependencies/advisory-review-2026-12.md); do not suppress the gate |
 | Repository docs | Current candidate facts are separated from dated baseline/legacy plans | Keep source/evidence references current at release approval |
 
 ### Historical phase acceptance

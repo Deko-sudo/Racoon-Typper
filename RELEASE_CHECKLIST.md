@@ -19,6 +19,7 @@ or artifact may be replaced to publish these fixes.
 - [x] Windows x64 and macOS Intel/Apple Silicon native CI on source `a4eca369`: strict Clippy, tests, installer/app, visible window and SQLite restart retention.
 - [x] Safe Mac window/AXButton selector and read-only action guard integrated; fixed-probe Intel/ARM evidence is source-specific.
 - [x] RC workflow wires Mac Intel/ARM, native UI and tagged Fedora RPM smoke; manifest/checksum/signature coverage has regression tests (ADR 0010).
+- [ ] Fresh strict dependency advisory gate passes: [December findings](docs/dependencies/advisory-review-2026-12.md) are an open blocker, not waived by passing tests or package smoke.
 - [ ] New-version immutable-tag RC completed end-to-end, including detached signatures and authenticated byte verification; workflow wiring alone is not this pass.
 - [ ] Physical Windows/macOS RU/EN, cursor/resize/DPI, PNG contents and real image-paste acceptance on the exact candidates.
 - [ ] Review the final candidate's source and package manifest; choose the next version and trusted signing/notarization setup.
