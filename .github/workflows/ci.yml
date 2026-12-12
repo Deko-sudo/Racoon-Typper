@@ -30,7 +30,9 @@ jobs:
       - name: Test Linux smoke persistence and process isolation
         run: python3 -m unittest discover -s scripts -p linux_smoke_test.py -v
       - name: Test desktop smoke refusal and restart failure paths
-        run: python3 -m unittest discover -s scripts -p desktop_smoke_test.py -v
+        run: |
+          python3 -m unittest discover -s scripts -p desktop_smoke_test.py -v
+          python3 -m unittest discover -s scripts -p macos_restart_test.py -v
       - name: fmt
         run: cargo fmt --all --check
       - name: clippy
@@ -70,7 +72,7 @@ jobs:
       - name: Check frontend
         run: npm run check --prefix frontend
       - name: Verify release documentation against configuration
-        run: node --test scripts/release-docs.test.mjs scripts/platform-config.test.mjs
+        run: node --test scripts/release-docs.test.mjs scripts/platform-config.test.mjs scripts/release-workflow.test.mjs scripts/release-assets.test.mjs
       - name: Test frontend UI helpers
         run: npm run test:ui --prefix frontend
       - name: Build frontend

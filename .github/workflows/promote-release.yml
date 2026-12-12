@@ -18,8 +18,11 @@ permissions:
 
 jobs:
   promote:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: release-promotion
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      MIN_ASSETS: ${{ inputs.min_assets || '12' }}
     permissions:
       contents: write
     steps:
@@ -27,11 +30,15 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
       - name: Validate immutable release tag
         shell: bash
         run: |
           set -euo pipefail
-          tag='${{ inputs.tag }}'
+          tag="$RELEASE_TAG"
+          [[ "$MIN_ASSETS" =~ ^[0-9]{1,6}$ ]]
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$ ]]
           git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null
       # Promote the EXISTING draft in place. GitHub's release-by-tag lookup
@@ -45,13 +52,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag='${{ inputs.tag }}'
+          tag="$RELEASE_TAG"
           draft_id="$(gh api --paginate "repos/${{ github.repository }}/releases" \
             --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -1)"
           if [[ -z "$draft_id" ]]; then
             echo "::error::No draft release found for $tag — promotion expects an RC draft with attached artifacts."
             exit 1
           fi
+          # A count alone can pass after losing a Mac artifact. Check the
+          # exact manifest set before the irreversible visibility change.
+          temporary=$(mktemp -d)
+          trap 'rm -rf "$temporary"' EXIT
+          gh api "repos/${{ github.repository }}/releases/$draft_id" > "$temporary/draft.json"
+          manifest_id=$(node -e 'const r=require(process.argv[1]); const a=r.assets.filter(a=>a.name==="release-manifest.json"); if(a.length!==1) process.exit(1); console.log(a[0].id)' "$temporary/draft.json")
+          gh api -H 'Accept: application/octet-stream' "repos/${{ github.repository }}/releases/assets/$manifest_id" > "$temporary/manifest.json"
+          node scripts/release-assets.mjs --verify-draft "$temporary/manifest.json" "$temporary/draft.json" "$tag" "$(git rev-parse HEAD)"
           gh api -X PATCH "repos/${{ github.repository }}/releases/$draft_id" \
             -f draft=false -F prerelease=false --jq '{id, tag_name, draft}' 
       - name: Assert promoted release integrity
@@ -60,8 +75,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag='${{ inputs.tag }}'
-          min_assets=${{ inputs.min_assets || '12' }}
+          tag="$RELEASE_TAG"
+          min_assets=$((10#$MIN_ASSETS))
           for attempt in $(seq 1 10); do
             read -r draft assets < <(gh api "repos/${{ github.repository }}/releases/tags/$tag" \
               --jq '"\(.draft) \(.assets | length)"')
