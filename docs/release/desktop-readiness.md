@@ -1,7 +1,6 @@
 # Desktop release readiness — integration 2026-12-12
 
-This is an unreleased candidate, not an announcement. Version metadata remains
-1.3.1; the owner must choose a new version/tag rather than replace old assets.
+This is an unreleased candidate, not an announcement. The Linux candidate now uses 1.4.0. Preserve all v1.3.1 assets.
 The input candidate is `bea4017`; the safe Mac selector has independent
 Intel/ARM native evidence on probe `dc6798b` with unchanged production objects.
 New integration CI must be attributed to its own commit/run.

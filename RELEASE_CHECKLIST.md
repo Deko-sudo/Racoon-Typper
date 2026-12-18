@@ -5,7 +5,7 @@ This checklist describes the current baseline and the gates required for a produ
 
 Historical checked boxes below describe their dated releases, not this branch.
 The new candidate uses a separate commit/hash/evidence manifest; version
-metadata is still 1.3.1 until a new release version is chosen. No historical tag
+metadata for the Linux candidate is 1.4.0. No historical tag
 or artifact may be replaced to publish these fixes.
 
 - [x] Integration source and four successful GitHub CI jobs recorded in [candidate evidence](docs/release/linux-stability-evidence.md); later documentation commits must retain their own CI status.

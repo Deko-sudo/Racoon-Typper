@@ -1,8 +1,7 @@
 # Support Matrix
 
 **Last reviewed:** 2026-12-12. Scope: unreleased desktop stability candidate.
-Version metadata `1.3.1` is not a claim that historical release assets contain
-these changes. Every candidate must record its exact source commit, artifact
+The 1.4.0 Linux candidate has separate evidence from published v1.3.1. Every candidate must record its exact source commit, artifact
 hash, build OS and runtime OS in its evidence manifest.
 
 | Platform / artifact | Current candidate evidence | Support boundary |

@@ -1,7 +1,7 @@
 # Linux stability candidate verification
 
 This is an unreleased candidate procedure. Identify artifacts by source commit
-and SHA-256, even while metadata is still 1.3.1. Do not replace an existing tag
+and SHA-256 for the 1.4.0 candidate. Do not replace an existing tag
 or label a new binary as the previously published v1.3.1 artifact.
 
 ## Build and isolate

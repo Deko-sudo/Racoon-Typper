@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v1.4.0 — Linux release candidate (unpublished)
+
+### Dependencies and compatibility
+
+- Refresh SQLite, migration tooling, Vite and transitive dependencies. Use Jiff for dates and times.
+- Preserve the original precision of V007 completion timestamps so existing pending sessions retain their canonical bytes and fingerprints. SQL migrations V001–V009 are unchanged.
+
 ### Added
 
 - Choose multiple practice languages during onboarding, keep them across restarts, and switch between preferred languages in the test controls.

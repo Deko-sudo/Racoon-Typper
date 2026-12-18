@@ -10,8 +10,7 @@
 
 ## Current candidate status — 2026-12-12
 
-The candidate is not a new published release. Metadata remains 1.3.1 until the
-maintainer chooses a new version. See [desktop release readiness](docs/release/desktop-readiness.md)
+The candidate is not a new published release. The working version for Linux review is 1.4.0. See [desktop release readiness](docs/release/desktop-readiness.md)
 for the integration scope and validation boundaries.
 
 | Work | Current implementation status | Remaining acceptance |

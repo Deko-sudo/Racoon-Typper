@@ -88,7 +88,7 @@ local SQLite data store. **No accounts, no servers, no telemetry** — your
 typing data never leaves your machine.
 
 > **Status:** This branch is an **unreleased desktop stability candidate**.
-> Version metadata remains `1.3.1`; this does not identify the previously
+> Version `1.4.0` identifies this candidate. Keep it separate from the previously
 > published v1.3.1 artifact. Candidate evidence must name its exact commit and
 > artifact checksum. Historical releases and this candidate have separate
 > validation records. The primary target is **Linux x86_64**. See
