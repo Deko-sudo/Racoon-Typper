@@ -16,10 +16,12 @@ const step = (text, name) => {
 
 test('Linux workflow is manual, read-only and has no publishing step', () => {
   assert.match(workflow, /^name: Linux release candidate$/m);
-  assert.match(workflow, /^on:\n  workflow_dispatch:\n    inputs:\n      mode:/m);
+  assert.match(workflow, /^on:\n  pull_request:\n    branches: \[master\]\n  workflow_dispatch:\n    inputs:\n      mode:/m);
   assert.match(workflow, /options:\n          - preflight\n          - release/);
   assert.match(workflow, /default: preflight/);
   assert.match(workflow, /tag:\n        description: "Existing immutable release tag[\s\S]*?required: false/);
+  assert.match(workflow, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
+  assert.match(workflow, /\$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.mode \|\| 'preflight' \}\}/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   const jobsSection = workflow.slice(workflow.indexOf('\njobs:\n'));
   const jobs = [...jobsSection.matchAll(/^  ([\w-]+):\n/gm)].map(match => match[1]);
@@ -35,14 +37,15 @@ test('Linux workflow is manual, read-only and has no publishing step', () => {
 
 test('preflight runs on a branch without a tag; release requires an immutable tag commit', () => {
   const source = job('validate-source');
-  assert.match(source, /ref: \$\{\{ inputs\.mode == 'release' && inputs\.tag \|\| github\.sha \}\}/);
+  assert.match(source, /ref: \$\{\{ inputs\.mode == 'release' && inputs\.tag \|\| \(github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.sha \|\| github\.sha\) \}\}/);
   assert.match(source, /fetch-depth: 0/);
   assert.match(source, /case "\$mode" in/);
   assert.match(source, /release\)[\s\S]*?git rev-parse --verify --quiet "refs\/tags\/\$tag" >\/dev\/null/);
   assert.match(source, /git rev-parse --verify "refs\/tags\/\$tag\^\{commit\}"/);
   assert.match(source, /test "\$commit" = "\$\(git rev-parse HEAD\)"/);
-  assert.match(source, /preflight\)[\s\S]*?test -z "\$tag"[\s\S]*?test "\$EVENT_REF_TYPE" = "branch"/);
+  assert.match(source, /preflight\)[\s\S]*?test -z "\$tag"[\s\S]*?if \[ "\$EVENT_NAME" != "pull_request" \][\s\S]*?test "\$EVENT_REF_TYPE" = "branch"/);
   assert.match(source, /commit=\$\(git rev-parse HEAD\)[\s\S]*?test "\$commit" = "\$EVENT_SHA"/);
+  assert.match(source, /EVENT_SHA: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(source, /node scripts\/check-version\.mjs --print/);
   assert.match(source, /if \[ "\$MODE" = "release" \]; then\s+test "\$version" = "\$\{RELEASE_TAG#v\}"/);
   assert.match(source, /refs\/tags\/v\$\{version\}[\s\S]*?preflight mode requires the final tag to be absent/);

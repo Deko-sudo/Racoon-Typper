@@ -1,6 +1,8 @@
 name: Linux release candidate
 
 on:
+  pull_request:
+    branches: [master]
   workflow_dispatch:
     inputs:
       mode:
@@ -34,15 +36,16 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ inputs.mode == 'release' && inputs.tag || github.sha }}
+          ref: ${{ inputs.mode == 'release' && inputs.tag || (github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha) }}
           fetch-depth: 0
       - name: Resolve source identity for preflight or immutable release
         id: source
         env:
-          MODE: ${{ inputs.mode }}
+          EVENT_NAME: ${{ github.event_name }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
           RELEASE_TAG: ${{ inputs.tag }}
           EVENT_REF_TYPE: ${{ github.ref_type }}
-          EVENT_SHA: ${{ github.sha }}
+          EVENT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -57,7 +60,9 @@ jobs:
               ;;
             preflight)
               test -z "$tag" || { echo "::error::preflight mode must not specify a tag" >&2; exit 1; }
-              test "$EVENT_REF_TYPE" = "branch" || { echo "::error::preflight mode must run on a branch" >&2; exit 1; }
+              if [ "$EVENT_NAME" != "pull_request" ]; then
+                test "$EVENT_REF_TYPE" = "branch" || { echo "::error::preflight mode must run on a branch" >&2; exit 1; }
+              fi
               commit=$(git rev-parse HEAD)
               test "$commit" = "$EVENT_SHA"
               tag=""
@@ -74,7 +79,7 @@ jobs:
       - name: Verify project version for preflight or release
         id: version
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
           RELEASE_TAG: ${{ inputs.tag }}
         shell: bash
         run: |
