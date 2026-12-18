@@ -1,6 +1,6 @@
 //! Process-owned application state and lifecycle-safe access to local storage.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_application::{RecoveryReadiness, SessionClock, SessionWallClock, StartupRecoveryGate};
 use racoon_core::sound::{SoundConfig, SoundEngine, SoundEvent, SoundOutput};
 use racoon_data::repository::SettingsStore;
@@ -176,8 +176,8 @@ impl SessionClock for AppState {
 }
 
 impl SessionWallClock for AppState {
-    fn utc_now(&self) -> DateTime<Utc> {
-        Utc::now()
+    fn utc_now(&self) -> Timestamp {
+        Timestamp::now()
     }
 }
 

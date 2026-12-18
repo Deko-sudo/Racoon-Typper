@@ -147,23 +147,6 @@
     },
     {
       "type": "library",
-      "name": "async-trait",
-      "version": "0.1.89",
-      "purl": "pkg:cargo/async-trait@0.1.89",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/dtolnay/async-trait"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "atk-sys",
       "version": "0.18.2",
       "purl": "pkg:cargo/atk-sys@0.18.2",
@@ -768,8 +751,8 @@
     {
       "type": "library",
       "name": "cookie",
-      "version": "0.18.1",
-      "purl": "pkg:cargo/cookie@0.18.1",
+      "version": "0.18.4",
+      "purl": "pkg:cargo/cookie@0.18.4",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -1736,8 +1719,8 @@
     {
       "type": "library",
       "name": "form_urlencoded",
-      "version": "1.2.2",
-      "purl": "pkg:cargo/form_urlencoded@1.2.2",
+      "version": "1.2.3",
+      "purl": "pkg:cargo/form_urlencoded@1.2.3",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2414,8 +2397,8 @@
     {
       "type": "library",
       "name": "hashlink",
-      "version": "0.11.1",
-      "purl": "pkg:cargo/hashlink@0.11.1",
+      "version": "0.12.3",
+      "purl": "pkg:cargo/hashlink@0.12.3",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2959,6 +2942,91 @@
     },
     {
       "type": "library",
+      "name": "jiff-core",
+      "version": "0.1.8",
+      "purl": "pkg:cargo/jiff-core@0.1.8",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-static",
+      "version": "0.2.46",
+      "purl": "pkg:cargo/jiff-static@0.2.46",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-tzdb-platform",
+      "version": "0.1.3",
+      "purl": "pkg:cargo/jiff-tzdb-platform@0.1.3",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-tzdb",
+      "version": "0.1.10",
+      "purl": "pkg:cargo/jiff-tzdb@0.1.10",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff",
+      "version": "0.2.46",
+      "purl": "pkg:cargo/jiff@0.2.46",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "jni-sys-macros",
       "version": "0.4.1",
       "purl": "pkg:cargo/jni-sys-macros@0.4.1",
@@ -3192,8 +3260,8 @@
     {
       "type": "library",
       "name": "libsqlite3-sys",
-      "version": "0.37.0",
-      "purl": "pkg:cargo/libsqlite3-sys@0.37.0",
+      "version": "0.39.1",
+      "purl": "pkg:cargo/libsqlite3-sys@0.39.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -4177,6 +4245,40 @@
     },
     {
       "type": "library",
+      "name": "portable-atomic-util",
+      "version": "0.2.8",
+      "purl": "pkg:cargo/portable-atomic-util@0.2.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/taiki-e/portable-atomic-util"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "purl": "pkg:cargo/portable-atomic@1.15.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/taiki-e/portable-atomic"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "potential_utf",
       "version": "0.1.5",
       "purl": "pkg:cargo/potential_utf@0.1.5",
@@ -4503,8 +4605,8 @@
     {
       "type": "library",
       "name": "refinery-core",
-      "version": "0.9.2",
-      "purl": "pkg:cargo/refinery-core@0.9.2",
+      "version": "0.10.2",
+      "purl": "pkg:cargo/refinery-core@0.10.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4520,8 +4622,8 @@
     {
       "type": "library",
       "name": "refinery-macros",
-      "version": "0.9.2",
-      "purl": "pkg:cargo/refinery-macros@0.9.2",
+      "version": "0.10.0",
+      "purl": "pkg:cargo/refinery-macros@0.10.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4537,8 +4639,8 @@
     {
       "type": "library",
       "name": "refinery",
-      "version": "0.9.2",
-      "purl": "pkg:cargo/refinery@0.9.2",
+      "version": "0.10.0",
+      "purl": "pkg:cargo/refinery@0.10.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -4650,8 +4752,8 @@
     {
       "type": "library",
       "name": "rusqlite",
-      "version": "0.39.0",
-      "purl": "pkg:cargo/rusqlite@0.39.0",
+      "version": "0.41.1",
+      "purl": "pkg:cargo/rusqlite@0.41.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -4701,8 +4803,8 @@
     {
       "type": "library",
       "name": "rustix",
-      "version": "1.1.4",
-      "purl": "pkg:cargo/rustix@1.1.4",
+      "version": "1.1.6",
+      "purl": "pkg:cargo/rustix@1.1.6",
       "licenses": [
         {
           "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
@@ -4924,8 +5026,8 @@
     {
       "type": "library",
       "name": "serde_json",
-      "version": "1.0.150",
-      "purl": "pkg:cargo/serde_json@1.0.150",
+      "version": "1.0.157",
+      "purl": "pkg:cargo/serde_json@1.0.157",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5946,8 +6048,8 @@
     {
       "type": "library",
       "name": "tokio",
-      "version": "1.52.3",
-      "purl": "pkg:cargo/tokio@1.52.3",
+      "version": "1.53.4",
+      "purl": "pkg:cargo/tokio@1.53.4",
       "licenses": [
         {
           "expression": "MIT"
@@ -6354,8 +6456,8 @@
     {
       "type": "library",
       "name": "url",
-      "version": "2.5.8",
-      "purl": "pkg:cargo/url@2.5.8",
+      "version": "2.5.9",
+      "purl": "pkg:cargo/url@2.5.9",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -10677,12 +10779,12 @@
     {
       "type": "library",
       "name": "vite",
-      "version": "7.3.7",
-      "purl": "pkg:npm/vite@7.3.7",
+      "version": "7.3.8",
+      "purl": "pkg:npm/vite@7.3.8",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA=="
+          "content": "3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw=="
         }
       ],
       "licenses": [
@@ -10693,7 +10795,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/vite/-/vite-7.3.7.tgz"
+          "url": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz"
         }
       ]
     },

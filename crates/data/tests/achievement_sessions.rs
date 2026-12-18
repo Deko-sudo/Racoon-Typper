@@ -11,15 +11,18 @@ use racoon_domain::{SessionId, TestRecord};
 
 struct Clock;
 impl SessionWallClock for Clock {
-    fn utc_now(&self) -> chrono::DateTime<chrono::Utc> {
+    fn utc_now(&self) -> jiff::Timestamp {
         "2026-07-16T12:00:00Z".parse().unwrap()
     }
 }
 
 fn make_record(n: usize) -> TestRecord {
-    let created_at = (chrono::DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z").unwrap()
-        + chrono::Duration::seconds(n as i64))
-    .to_rfc3339();
+    let created_at = (jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-01-01T00:00:00Z")
+        .unwrap()
+        + jiff::SignedDuration::from_secs(n as i64))
+    .strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    .to_string();
     TestRecord {
         session_id: SessionId::from(format!("achievement-test-{n:06}")),
         created_at,

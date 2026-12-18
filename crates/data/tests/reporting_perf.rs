@@ -33,9 +33,12 @@ fn reporting_day(day: &str) -> ReportingDay {
 }
 
 fn make_record(n: usize) -> TestRecord {
-    let created_at = (chrono::DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z").unwrap()
-        + chrono::Duration::seconds(n as i64))
-    .to_rfc3339();
+    let created_at = (jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-01-01T00:00:00Z")
+        .unwrap()
+        + jiff::SignedDuration::from_secs(n as i64))
+    .strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    .to_string();
     TestRecord {
         session_id: SessionId::from(format!("perf-test-{n:06}")),
         created_at,
@@ -79,9 +82,9 @@ fn seed_projections(database: &Database) {
         .with_transaction(|conn| {
             let daily = racoon_data::repository::SqliteDailyStatsRepository::new(conn);
             for day_offset in 0..365 {
-                let date = (chrono::NaiveDate::from_ymd_opt(2026, 1, 1).unwrap()
-                    + chrono::Duration::days(day_offset))
-                .format("%Y-%m-%d")
+                let date = (jiff::civil::Date::new(2026, 1, 1).unwrap()
+                    + jiff::Span::new().days(day_offset))
+                .strftime("%Y-%m-%d")
                 .to_string();
                 daily.update_after_test(&date, 30000, 100, 45.0, 95.0)?;
             }

@@ -507,7 +507,7 @@ fn json_to_toml_value(value: &serde_json::Value) -> Result<toml::Value, AppError
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_application::{
         SessionWallClock, StartupRecoveryCoordinator, StartupRecoveryGate,
         StartupRecoveryRetryPolicy, StartupRecoverySleeper,
@@ -521,10 +521,10 @@ mod tests {
 
     struct FixedClock;
     impl SessionWallClock for FixedClock {
-        fn utc_now(&self) -> DateTime<Utc> {
-            DateTime::parse_from_rfc3339("2026-07-16T12:00:00Z")
+        fn utc_now(&self) -> Timestamp {
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp("2026-07-16T12:00:00Z")
                 .expect("timestamp")
-                .with_timezone(&Utc)
         }
     }
     struct NoopSleeper;

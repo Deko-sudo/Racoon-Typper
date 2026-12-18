@@ -11,7 +11,7 @@
 //! surfaces must feed the adapters a `ReportingDay` already expressed as the
 //! local calendar date (see the app command clock in `racoon-app`).
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     AchievementInputQuery, AchievementInputs, AnalyticsReportingPort, DailyStatisticsPoint,
     ExportDatasetSource, ExportQuery, ExportRow, HistoryPageSource, HistoryQuery,
@@ -803,14 +803,14 @@ fn half_open_utc(range: InclusiveDateRange) -> Result<(String, String), DbError>
     Ok((format_utc(from), format_utc(to)))
 }
 
-fn parse_utc(value: String) -> Option<DateTime<Utc>> {
-    DateTime::parse_from_rfc3339(&value)
+fn parse_utc(value: String) -> Option<Timestamp> {
+    jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp(&value)
         .ok()
-        .map(|value| value.with_timezone(&Utc))
 }
 
-fn format_utc(value: DateTime<Utc>) -> String {
-    value.to_rfc3339_opts(SecondsFormat::Micros, true)
+fn format_utc(value: Timestamp) -> String {
+    value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ").to_string()
 }
 
 fn storage_failure(error: DbError) -> ReportingError {
@@ -1097,9 +1097,9 @@ mod tests {
         assert_eq!(achievement.total_tests(), 1);
         let range = RelativeReportingPeriod::DashboardWeek
             .range_ending_at(
-                chrono::DateTime::parse_from_rfc3339("2026-07-16T12:00:00Z")
-                    .unwrap()
-                    .with_timezone(&Utc),
+                jiff::fmt::temporal::DateTimeParser::new()
+                    .parse_timestamp("2026-07-16T12:00:00Z")
+                    .unwrap(),
             )
             .unwrap();
         let insight = port

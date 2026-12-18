@@ -56,7 +56,7 @@ fn export_text_pack_with_state(
         &state.db,
         language.as_deref(),
         env!("CARGO_PKG_VERSION"),
-        &chrono::Utc::now().to_rfc3339(),
+        &racoon_core::clock::now_rfc3339(),
     )?;
     serde_json::to_string(&exported).map_err(AppError::from)
 }

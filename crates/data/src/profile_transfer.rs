@@ -430,7 +430,8 @@ fn validate_string(value: &str, name: &str, max: usize, allow_empty: bool) -> Re
 
 fn validate_timestamp(value: &str, name: &str) -> Result<(), DbError> {
     validate_string(value, name, MAX_TIMESTAMP, false)?;
-    chrono::DateTime::parse_from_rfc3339(value)
+    jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp(value)
         .map_err(|_| validation(format!("{name} must be an RFC 3339 timestamp")))?;
     Ok(())
 }
@@ -443,7 +444,7 @@ fn validate_optional_timestamp(value: Option<&str>, name: &str) -> Result<(), Db
 }
 
 fn validate_date(value: &str, name: &str) -> Result<(), DbError> {
-    chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d")
+    jiff::civil::Date::strptime("%Y-%m-%d", value)
         .map_err(|_| validation(format!("{name} must be an ISO calendar date")))?;
     Ok(())
 }

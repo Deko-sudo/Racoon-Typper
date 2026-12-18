@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
 use racoon_domain::SessionId;
 
 use super::*;
@@ -15,7 +15,7 @@ fn session_id(value: &str) -> SessionId {
     SessionId::from(value)
 }
 
-fn timestamp(value: &str) -> DateTime<Utc> {
+fn timestamp(value: &str) -> Timestamp {
     value.parse().expect("valid fixed timestamp")
 }
 
@@ -27,7 +27,7 @@ fn language() -> ReportingLanguage {
     ReportingLanguage::parse("en").expect("fixture language")
 }
 
-fn history_item(session_id: SessionId, completed_at: DateTime<Utc>) -> HistoryItem {
+fn history_item(session_id: SessionId, completed_at: Timestamp) -> HistoryItem {
     HistoryItem::new(
         session_id,
         completed_at,
@@ -102,10 +102,10 @@ fn personal_best(updated_at: &str) -> PersonalBestEntry {
     .expect("valid personal best")
 }
 
-struct FixedClock(DateTime<Utc>);
+struct FixedClock(Timestamp);
 
 impl SessionWallClock for FixedClock {
-    fn utc_now(&self) -> DateTime<Utc> {
+    fn utc_now(&self) -> Timestamp {
         self.0
     }
 }
@@ -258,7 +258,7 @@ fn reporting_ranges_reject_inversion_and_next_day_overflow() {
         Err(ReportingError::InvalidDateRange)
     );
     assert_eq!(
-        ReportingDay(NaiveDate::MAX).next_day(),
+        ReportingDay(jiff::civil::Date::MAX).next_day(),
         Err(ReportingError::DateArithmeticOverflow)
     );
     assert_eq!(

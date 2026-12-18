@@ -2,7 +2,7 @@
 //! Синхронная архитектура: process_key() → EngineOutput.
 //! CoreEngine не знает конкретный режим — работает через dyn TestMode.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_domain::{
     CharStatus, EngineOutput, FinalStats, KeyResult, SessionId, SessionState, VisiblePos,
 };
@@ -27,7 +27,7 @@ pub struct CoreEngine {
     replay_frames: Vec<ReplayFrame>,
     replay_start_timestamp_ms: Option<u64>,
     completed_stats: Option<FinalStats>,
-    completed_at: Option<DateTime<Utc>>,
+    completed_at: Option<Timestamp>,
 }
 
 /// One authoritative input frame captured during a typing session.
@@ -352,7 +352,7 @@ impl CoreEngine {
     /// the authoritative completion transition. It is retained through retry
     /// so a failed persistence attempt cannot move a completed record into a
     /// different UTC day.
-    pub fn set_completion_timestamp(&mut self, completed_at: DateTime<Utc>) -> bool {
+    pub fn set_completion_timestamp(&mut self, completed_at: Timestamp) -> bool {
         if self.session_state != SessionState::AwaitingPersistence
             || self.completed_stats.is_none()
             || self.completed_at.is_some()
@@ -366,7 +366,7 @@ impl CoreEngine {
     /// Wall-clock metadata captured once at the authoritative completion
     /// transition. It is retained through retry so a failed persistence attempt
     /// cannot move a completed record into a different UTC day.
-    pub fn completion_timestamp(&self) -> Option<DateTime<Utc>> {
+    pub fn completion_timestamp(&self) -> Option<Timestamp> {
         self.completed_at
     }
 
@@ -708,9 +708,9 @@ mod tests {
 
         let first = engine.process_key(&make_key("a", "KeyA"));
         let first_stats = first.test_complete.expect("completion expected");
-        let expected_timestamp = DateTime::parse_from_rfc3339("2026-07-13T00:00:00Z")
-            .expect("fixed timestamp should parse")
-            .with_timezone(&Utc);
+        let expected_timestamp = jiff::fmt::temporal::DateTimeParser::new()
+            .parse_timestamp("2026-07-13T00:00:00Z")
+            .expect("fixed timestamp should parse");
         assert!(engine.set_completion_timestamp(expected_timestamp));
         let completion_timestamp = engine
             .completion_timestamp()

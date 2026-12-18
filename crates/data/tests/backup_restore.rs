@@ -290,11 +290,11 @@ fn rotate_backups_keeps_latest_n() {
     std::fs::create_dir_all(&dir).expect("create rotation dir");
     // Create 7 timestamped snapshots in chronological order. Names are
     // lexicographically sortable, matching rotate_backups' assumption.
-    let base = chrono::DateTime::parse_from_rfc3339("2026-08-01T00:00:00Z")
-        .unwrap()
-        .with_timezone(&chrono::Utc);
+    let base = jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-08-01T00:00:00Z")
+        .unwrap();
     for i in 0..7 {
-        let ts = base + chrono::Duration::seconds(i);
+        let ts = base + jiff::SignedDuration::from_secs(i);
         let name = premigration_backup_filename("data", ts);
         std::fs::write(dir.join(name), b"snapshot").expect("write snapshot");
     }
@@ -366,7 +366,7 @@ fn create_pre_migration_backup_then_upgrade_preserves_history() {
     }
 
     // Take the pre-migration backup.
-    let ts = chrono::Utc::now();
+    let ts = jiff::Timestamp::now();
     let backup_path = create_pre_migration_backup(&live, &data_dir, "data", ts, DEFAULT_KEEP)
         .expect("pre-migration backup");
     assert!(backup_path.is_file(), "backup file must exist");

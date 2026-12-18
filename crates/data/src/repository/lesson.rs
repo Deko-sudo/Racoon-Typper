@@ -219,7 +219,7 @@ impl<'a> LessonRepository for SqliteLessonRepository<'a> {
     }
 
     fn update_progress(&self, lesson_id: &str, wpm: f64, accuracy: f64) -> Result<(), DbError> {
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = racoon_core::clock::now_rfc3339();
         self.conn
             .execute(
                 "UPDATE lesson_progress
@@ -236,7 +236,7 @@ impl<'a> LessonRepository for SqliteLessonRepository<'a> {
     }
 
     fn complete_lesson(&self, lesson_id: &str, wpm: f64, accuracy: f64) -> Result<bool, DbError> {
-        self.complete_lesson_at(lesson_id, wpm, accuracy, &chrono::Utc::now().to_rfc3339())
+        self.complete_lesson_at(lesson_id, wpm, accuracy, &racoon_core::clock::now_rfc3339())
     }
 
     fn get_course_progress(&self, language: &str) -> Result<CourseProgress, DbError> {

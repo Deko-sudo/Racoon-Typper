@@ -83,7 +83,7 @@ pub const COMBINED_ACHIEVEMENT_ACCURACY: f64 = 95.0;
 ///
 /// `now` — ISO-8601/RFC-3339 метка, проставляемая в `unlocked_at` для всех
 /// разблокированных достижений. Вызывающая сторона формирует её (обычно
-/// `chrono::Utc::now().to_rfc3339()`), чтобы чистая core-логика не зависела
+/// `racoon_core::clock::now_rfc3339()`), чтобы чистая core-логика не зависела
 /// от системного времени и оставалась детерминированной в тестах.
 pub fn check_achievements(
     total_tests: i64,

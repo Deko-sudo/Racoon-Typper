@@ -4,7 +4,7 @@
 //! one `IMMEDIATE` transaction owns immutable-intent validation, all existing
 //! completion effects, V008 commit, and the V006 terminal transition.
 
-use chrono::Utc;
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntent, CompletionIntentFingerprint, CompletionIntentLoadError, DailyGoalPolicy,
     DurableSessionState, FinalizationConflict, FinalizationLedgerState, FinalizationOutcome,
@@ -443,10 +443,7 @@ fn apply_completion_effects(
     );
     inject(failure_point, FailurePoint::AfterPersonalBestUpdate)?;
 
-    let date = payload
-        .completed_at()
-        .with_timezone(&chrono::Local)
-        .format("%Y-%m-%d")
+    let date = racoon_core::clock::local_day(*payload.completed_at(), jiff::tz::TimeZone::system())
         .to_string();
     let duration = i64::try_from(stats.duration_ms)
         .map_err(|_| DbError::Integrity("duration exceeds i64".into()))?;
@@ -673,14 +670,14 @@ fn load_finalization(
     let Some(state) = FinalizationLedgerState::from_storage_name(&state) else {
         return Ok(StoredFinalization::Corrupt);
     };
-    let claimed_at = match chrono::DateTime::parse_from_rfc3339(&claimed_at) {
-        Ok(value) if claimed_at.ends_with('Z') => value.with_timezone(&Utc),
+    let claimed_at = match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(&claimed_at) {
+        Ok(value) if claimed_at.ends_with('Z') => value,
         _ => return Ok(StoredFinalization::Corrupt),
     };
     let committed_at = match committed_at {
         None => None,
-        Some(value) => match chrono::DateTime::parse_from_rfc3339(&value) {
-            Ok(parsed) if value.ends_with('Z') => Some(parsed.with_timezone(&Utc)),
+        Some(value) => match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(&value) {
+            Ok(parsed) if value.ends_with('Z') => Some(parsed),
             _ => return Ok(StoredFinalization::Corrupt),
         },
     };
@@ -940,8 +937,8 @@ fn conflict(
     }
 }
 
-fn format_utc(value: chrono::DateTime<Utc>) -> String {
-    value.to_rfc3339_opts(chrono::SecondsFormat::Micros, true)
+fn format_utc(value: Timestamp) -> String {
+    value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ").to_string()
 }
 fn invalid_contract() -> RecoveryPortFailure {
     RecoveryPortFailure::PermanentFailure(RecoveryPermanentFailure::InvalidContract)

@@ -1,6 +1,6 @@
 //! Tauri adapters for persisted history, dashboards, analytics, exports, and replay.
 
-use chrono::{DateTime, Duration, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     GetAnalyticsSnapshot, GetReportingSummary, ListDailyStatistics, ListWeeklySummaries,
     ReportingDay, SessionWallClock,
@@ -40,13 +40,14 @@ use crate::validation::{
 struct LocalReportingClock;
 
 impl SessionWallClock for LocalReportingClock {
-    fn utc_now(&self) -> DateTime<Utc> {
-        let local = chrono::Local::now();
-        let local_day = local.date_naive();
-        DateTime::from_naive_utc_and_offset(
-            local_day.and_hms_opt(0, 0, 0).expect("valid midnight"),
-            Utc,
-        )
+    fn utc_now(&self) -> Timestamp {
+        let local = jiff::Zoned::now();
+        local
+            .date()
+            .at(0, 0, 0, 0)
+            .to_zoned(jiff::tz::TimeZone::UTC)
+            .expect("valid midnight")
+            .timestamp()
     }
 }
 
@@ -398,7 +399,7 @@ pub(crate) fn export_report(state: State<'_, AppState>) -> Result<String, AppErr
 
     Ok(build_markdown_report(
         "Racoon Typper report",
-        &chrono::Utc::now().to_rfc3339(),
+        &racoon_core::clock::now_rfc3339(),
         &summary,
         &rows,
     ))
@@ -423,10 +424,12 @@ pub(crate) fn export_heatmap_png(
 fn local_date_range(days: i64) -> (String, String) {
     // Boundaries must be expressed in the user's local calendar day to match
     // the local dates written by daily_stats/streaks persistence.
-    let now = chrono::Local::now();
+    let now = jiff::Zoned::now();
     (
-        (now - Duration::days(days)).format("%Y-%m-%d").to_string(),
-        now.format("%Y-%m-%d").to_string(),
+        (&now - jiff::SignedDuration::from_hours(days * 24))
+            .strftime("%Y-%m-%d")
+            .to_string(),
+        now.strftime("%Y-%m-%d").to_string(),
     )
 }
 
@@ -592,13 +595,11 @@ mod tests {
 
     #[test]
     fn weekly_summaries_cover_previous_and_current_iso_weeks() {
-        use chrono::Datelike;
-
         let state = app_state();
         let today = ReportingDay::from_utc(LocalReportingClock.utc_now());
         let current_week_start = today
             .days_before(i64::from(
-                today.as_naive_date().weekday().num_days_from_monday(),
+                today.as_naive_date().weekday().to_monday_zero_offset(),
             ))
             .unwrap();
         let previous_week_start = current_week_start.days_before(7).unwrap();

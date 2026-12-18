@@ -25,7 +25,9 @@ pub(crate) async fn save_result_card<R: Runtime>(
         deliver_card(
             &png,
             pictures.as_deref(),
-            &chrono::Utc::now().format("%Y%m%d-%H%M%S-%3f").to_string(),
+            &jiff::Timestamp::now()
+                .strftime("%Y%m%d-%H%M%S-%3f")
+                .to_string(),
             |image| app.clipboard().write_image(&image).is_ok(),
         )
     })

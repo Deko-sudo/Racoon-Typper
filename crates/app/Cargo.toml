@@ -25,8 +25,8 @@ tauri-plugin-clipboard-manager = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
-chrono = "0.4"
-rusqlite = { version = "0.39", features = ["bundled"] }
+jiff.workspace = true
+rusqlite = { version = "0.41.1", features = ["bundled"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [build-dependencies]

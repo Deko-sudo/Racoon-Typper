@@ -4,7 +4,7 @@
 //! SQLite queries or Tauri state. Implementations belong to adapters and may
 //! be introduced incrementally as individual use cases move out of `racoon-app`.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_core::TestMode;
 use racoon_domain::SessionId;
 
@@ -44,7 +44,7 @@ pub trait SessionClock {
 /// adapters may use the system UTC clock, while tests can provide a fixed
 /// timestamp without changing the completion contract.
 pub trait SessionWallClock {
-    fn utc_now(&self) -> DateTime<Utc>;
+    fn utc_now(&self) -> Timestamp;
 }
 
 /// Supplies runtime-generated values used by resource selection.
@@ -154,14 +154,14 @@ pub trait FinalizationLedger {
         &self,
         session_id: &SessionId,
         expected_fingerprint: &CompletionIntentFingerprint,
-        claimed_at: DateTime<Utc>,
+        claimed_at: Timestamp,
     ) -> Result<FinalizationLedgerClaimOutcome, RecoveryPortFailure>;
 
     fn mark_finalization_committed(
         &self,
         session_id: &SessionId,
         expected_fingerprint: &CompletionIntentFingerprint,
-        committed_at: DateTime<Utc>,
+        committed_at: Timestamp,
     ) -> Result<FinalizationCommitOutcome, RecoveryPortFailure>;
 
     fn load_finalization(

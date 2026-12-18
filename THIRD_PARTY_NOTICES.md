@@ -19,7 +19,7 @@ The authoritative machine-readable report is `licenses/dependencies.json`. Licen
 | Apache-2.0 | 3 |
 | Apache-2.0 / MIT | 1 |
 | Apache-2.0 AND MIT | 1 |
-| Apache-2.0 OR MIT | 31 |
+| Apache-2.0 OR MIT | 33 |
 | Apache-2.0 WITH LLVM-exception | 1 |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 5 |
 | Apache-2.0/MIT | 3 |
@@ -33,19 +33,19 @@ The authoritative machine-readable report is `licenses/dependencies.json`. Licen
 | CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
 | ISC | 1 |
 | MIT | 118 |
-| MIT OR Apache-2.0 | 217 |
+| MIT OR Apache-2.0 | 216 |
 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | 2 |
 | MIT OR Apache-2.0 OR Zlib | 5 |
 | MIT OR Zlib OR Apache-2.0 | 1 |
 | MIT/Apache-2.0 | 20 |
 | MPL-2.0 | 5 |
 | Unicode-3.0 | 18 |
-| Unlicense OR MIT | 5 |
+| Unlicense OR MIT | 10 |
 | Unlicense/MIT | 2 |
 | Zlib | 2 |
 | Zlib OR Apache-2.0 OR MIT | 17 |
 
-Total Rust packages: 473
+Total Rust packages: 479
 
 ## npm dependency license summary
 
@@ -76,7 +76,6 @@ The following tables identify every locked package, its original license express
 | android_system_properties@0.1.5 | MIT/Apache-2.0 | https://github.com/nical/android_system_properties | Nicolas Silva <nical@fastmail.com> |
 | anyhow@1.0.103 | MIT OR Apache-2.0 | https://github.com/dtolnay/anyhow | David Tolnay <dtolnay@gmail.com> |
 | arboard@3.6.1 | MIT OR Apache-2.0 | https://github.com/1Password/arboard |  |
-| async-trait@0.1.89 | MIT OR Apache-2.0 | https://github.com/dtolnay/async-trait | David Tolnay <dtolnay@gmail.com> |
 | atk-sys@0.18.2 | MIT | https://github.com/gtk-rs/gtk3-rs | The gtk-rs Project Developers |
 | atk@0.18.2 | MIT | https://github.com/gtk-rs/gtk3-rs | The gtk-rs Project Developers |
 | atomic-waker@1.1.2 | Apache-2.0 OR MIT | https://github.com/smol-rs/atomic-waker | Stjepan Glavina <stjepang@gmail.com>, Contributors to futures-rs |
@@ -112,7 +111,7 @@ The following tables identify every locked package, its original license express
 | chrono@0.4.45 | MIT OR Apache-2.0 | https://github.com/chronotope/chrono |  |
 | clipboard-win@5.4.1 | BSL-1.0 | https://github.com/DoumanAsh/clipboard-win | Douman <douman@gmx.se> |
 | combine@4.6.7 | MIT | https://github.com/Marwes/combine | Markus Westerlind <marwes91@gmail.com> |
-| cookie@0.18.1 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs | Sergio Benitez <sb@sergio.bz>, Alex Crichton <alex@alexcrichton.com> |
+| cookie@0.18.4 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs | Sergio Benitez <sb@sergio.bz>, Alex Crichton <alex@alexcrichton.com> |
 | core-foundation-sys@0.8.7 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs | The Servo Project Developers |
 | core-foundation@0.10.1 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs | The Servo Project Developers |
 | core-graphics-types@0.2.0 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs | The Servo Project Developers |
@@ -168,7 +167,7 @@ The following tables identify every locked package, its original license express
 | foreign-types-macros@0.2.3 | MIT/Apache-2.0 | https://github.com/sfackler/foreign-types | Steven Fackler <sfackler@gmail.com> |
 | foreign-types-shared@0.3.1 | MIT/Apache-2.0 | https://github.com/sfackler/foreign-types | Steven Fackler <sfackler@gmail.com> |
 | foreign-types@0.5.0 | MIT/Apache-2.0 | https://github.com/sfackler/foreign-types | Steven Fackler <sfackler@gmail.com> |
-| form_urlencoded@1.2.2 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | The rust-url developers |
+| form_urlencoded@1.2.3 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | The rust-url developers |
 | futures-channel@0.3.32 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |  |
 | futures-core@0.3.32 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |  |
 | futures-executor@0.3.32 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |  |
@@ -204,7 +203,7 @@ The following tables identify every locked package, its original license express
 | hashbrown@0.15.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | Amanieu d'Antras <amanieu@gmail.com> |
 | hashbrown@0.16.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | Amanieu d'Antras <amanieu@gmail.com> |
 | hashbrown@0.17.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown |  |
-| hashlink@0.11.1 | MIT OR Apache-2.0 | https://github.com/djc/hashlink |  |
+| hashlink@0.12.3 | MIT OR Apache-2.0 | https://github.com/djc/hashlink |  |
 | heck@0.4.1 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck | Without Boats <woboats@gmail.com> |
 | heck@0.5.0 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck |  |
 | hex@0.4.3 | MIT OR Apache-2.0 | https://github.com/KokaKiwi/rust-hex | KokaKiwi <kokakiwi@kokakiwi.net> |
@@ -236,6 +235,11 @@ The following tables identify every locked package, its original license express
 | itoa@1.0.18 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa | David Tolnay <dtolnay@gmail.com> |
 | javascriptcore-rs-sys@1.1.1 | MIT | https://github.com/tauri-apps/javascriptcore-rs | The Gtk-rs Project Developers |
 | javascriptcore-rs@1.1.2 | MIT | https://github.com/tauri-apps/javascriptcore-rs |  |
+| jiff-core@0.1.8 | Unlicense OR MIT | https://github.com/BurntSushi/jiff | Andrew Gallant <jamslam@gmail.com> |
+| jiff-static@0.2.46 | Unlicense OR MIT | https://github.com/BurntSushi/jiff | Andrew Gallant <jamslam@gmail.com> |
+| jiff-tzdb-platform@0.1.3 | Unlicense OR MIT | https://github.com/BurntSushi/jiff | Andrew Gallant <jamslam@gmail.com> |
+| jiff-tzdb@0.1.10 | Unlicense OR MIT | https://github.com/BurntSushi/jiff | Andrew Gallant <jamslam@gmail.com> |
+| jiff@0.2.46 | Unlicense OR MIT | https://github.com/BurntSushi/jiff | Andrew Gallant <jamslam@gmail.com> |
 | jni-sys-macros@0.4.1 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-sys | Robert Bragg <robert@sixbynine.org> |
 | jni-sys@0.3.1 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-sys | Steven Fackler <sfackler@gmail.com> |
 | jni-sys@0.4.1 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-sys | Steven Fackler <sfackler@gmail.com>, Robert Bragg <robert@sixbynine.org> |
@@ -250,7 +254,7 @@ The following tables identify every locked package, its original license express
 | libdbus-sys@0.2.7 | Apache-2.0/MIT | https://github.com/diwic/dbus-rs | David Henningsson <diwic@ubuntu.com> |
 | libloading@0.7.4 | ISC | https://github.com/nagisa/rust_libloading/ | Simonas Kazlauskas <libloading@kazlauskas.me> |
 | libredox@0.1.17 | MIT | https://gitlab.redox-os.org/redox-os/libredox.git | 4lDO2 <4lDO2@protonmail.com> |
-| libsqlite3-sys@0.37.0 | MIT | https://github.com/rusqlite/rusqlite | The rusqlite developers |
+| libsqlite3-sys@0.39.1 | MIT | https://github.com/rusqlite/rusqlite | The rusqlite developers |
 | linux-raw-sys@0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/linux-raw-sys | Dan Gohman <dev@sunfishcode.online> |
 | litemap@0.8.2 | Unicode-3.0 | https://github.com/unicode-org/icu4x | The ICU4X Project Developers |
 | lock_api@0.4.14 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot | Amanieu d'Antras <amanieu@gmail.com> |
@@ -308,6 +312,8 @@ The following tables identify every locked package, its original license express
 | plist@1.10.1 | MIT | https://github.com/ebarnard/rust-plist/ | Ed Barnard <eabarnard@gmail.com> |
 | png@0.17.16 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png | The image-rs Developers |
 | png@0.18.1 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png | The image-rs Developers |
+| portable-atomic-util@0.2.8 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic-util |  |
+| portable-atomic@1.15.0 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic |  |
 | potential_utf@0.1.5 | Unicode-3.0 | https://github.com/unicode-org/icu4x | The ICU4X Project Developers |
 | powerfmt@0.2.0 | MIT OR Apache-2.0 | https://github.com/jhpratt/powerfmt | Jacob Pratt <jacob@jhpratt.dev> |
 | precomputed-hash@0.1.1 | MIT | https://github.com/emilio/precomputed-hash | Emilio Cobos Álvarez <emilio@crisal.io> |
@@ -327,19 +333,19 @@ The following tables identify every locked package, its original license express
 | redox_users@0.5.2 | MIT | https://gitlab.redox-os.org/redox-os/users | Jose Narvaez <goyox86@gmail.com>, Wesley Hershberger <mggmugginsmc@gmail.com> |
 | ref-cast-impl@1.0.25 | MIT OR Apache-2.0 | https://github.com/dtolnay/ref-cast | David Tolnay <dtolnay@gmail.com> |
 | ref-cast@1.0.25 | MIT OR Apache-2.0 | https://github.com/dtolnay/ref-cast | David Tolnay <dtolnay@gmail.com> |
-| refinery-core@0.9.2 | MIT OR Apache-2.0 | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
-| refinery-macros@0.9.2 | MIT OR Apache-2.0 | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
-| refinery@0.9.2 | MIT | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
+| refinery-core@0.10.2 | MIT OR Apache-2.0 | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
+| refinery-macros@0.10.0 | MIT OR Apache-2.0 | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
+| refinery@0.10.0 | MIT | https://github.com/rust-db/refinery | Katharina Fey <kookie@spacekookie.de>, João Oliveira <hello@jxs.pt> |
 | regex-automata@0.4.14 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex | The Rust Project Developers, Andrew Gallant <jamslam@gmail.com> |
 | regex-syntax@0.8.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex | The Rust Project Developers, Andrew Gallant <jamslam@gmail.com> |
 | regex@1.12.4 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex | The Rust Project Developers, Andrew Gallant <jamslam@gmail.com> |
 | reqwest@0.13.4 | MIT OR Apache-2.0 | https://github.com/seanmonstar/reqwest | Sean McArthur <sean@seanmonstar.com> |
 | rfd@0.16.0 | MIT | https://github.com/PolyMeilex/rfd | Poly <marynczak.bartlomiej@gmail.com> |
 | rsqlite-vfs@0.1.1 | MIT | registry+https://github.com/rust-lang/crates.io-index |  |
-| rusqlite@0.39.0 | MIT | https://github.com/rusqlite/rusqlite | The rusqlite developers |
+| rusqlite@0.41.1 | MIT | https://github.com/rusqlite/rusqlite | The rusqlite developers |
 | rustc_version@0.4.1 | MIT OR Apache-2.0 | https://github.com/djc/rustc-version-rs |  |
 | rustc-hash@2.1.2 | Apache-2.0 OR MIT | https://github.com/rust-lang/rustc-hash | The Rust Project Developers |
-| rustix@1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/rustix | Dan Gohman <dev@sunfishcode.online>, Jakub Konka <kubkon@jakubkonka.com> |
+| rustix@1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/rustix | Dan Gohman <dev@sunfishcode.online>, Jakub Konka <kubkon@jakubkonka.com> |
 | rustversion@1.0.22 | MIT OR Apache-2.0 | https://github.com/dtolnay/rustversion | David Tolnay <dtolnay@gmail.com> |
 | same-file@1.0.6 | Unlicense/MIT | https://github.com/BurntSushi/same-file | Andrew Gallant <jamslam@gmail.com> |
 | schemars_derive@0.8.22 | MIT | https://github.com/GREsau/schemars | Graham Esau <gesau@hotmail.co.uk> |
@@ -352,7 +358,7 @@ The following tables identify every locked package, its original license express
 | serde_core@1.0.228 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com> |
 | serde_derive_internals@0.29.1 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com> |
 | serde_derive@1.0.228 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com> |
-| serde_json@1.0.150 | MIT OR Apache-2.0 | https://github.com/serde-rs/json | Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com> |
+| serde_json@1.0.157 | MIT OR Apache-2.0 | https://github.com/serde-rs/json |  |
 | serde_repr@0.1.20 | MIT OR Apache-2.0 | https://github.com/dtolnay/serde-repr | David Tolnay <dtolnay@gmail.com> |
 | serde_spanned@0.6.9 | MIT OR Apache-2.0 | https://github.com/toml-rs/toml |  |
 | serde_spanned@1.1.1 | MIT OR Apache-2.0 | https://github.com/toml-rs/toml |  |
@@ -412,7 +418,7 @@ The following tables identify every locked package, its original license express
 | tinyvec_macros@0.1.1 | MIT OR Apache-2.0 OR Zlib | https://github.com/Soveu/tinyvec_macros | Soveu <marx.tomasz@gmail.com> |
 | tinyvec@1.11.0 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/tinyvec | Lokathor <zefria@gmail.com> |
 | tokio-util@0.7.18 | MIT | https://github.com/tokio-rs/tokio | Tokio Contributors <team@tokio.rs> |
-| tokio@1.52.3 | MIT | https://github.com/tokio-rs/tokio | Tokio Contributors <team@tokio.rs> |
+| tokio@1.53.4 | MIT | https://github.com/tokio-rs/tokio | Tokio Contributors <team@tokio.rs> |
 | toml_datetime@0.6.11 | MIT OR Apache-2.0 | https://github.com/toml-rs/toml |  |
 | toml_datetime@1.1.1+spec-1.1.0 | MIT OR Apache-2.0 | https://github.com/toml-rs/toml |  |
 | toml_edit@0.19.15 | MIT OR Apache-2.0 | https://github.com/toml-rs/toml | Andronik Ordian <write@reusable.software>, Ed Page <eopage@gmail.com> |
@@ -436,7 +442,7 @@ The following tables identify every locked package, its original license express
 | typenum@1.20.1 | MIT OR Apache-2.0 | https://github.com/paholg/typenum |  |
 | unicode-ident@1.0.24 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident | David Tolnay <dtolnay@gmail.com> |
 | unicode-segmentation@1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation | kwantam <kwantam@gmail.com>, Manish Goregaokar <manishsmail@gmail.com> |
-| url@2.5.8 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | The rust-url developers |
+| url@2.5.9 | MIT OR Apache-2.0 | https://github.com/servo/rust-url | The rust-url developers |
 | urlpattern@0.6.0 | MIT | https://github.com/denoland/rust-urlpattern | the Deno authors, crowlKats <crowlkats@toaxl.com> |
 | utf-8@0.7.6 | MIT OR Apache-2.0 | https://github.com/SimonSapin/rust-utf8 | Simon Sapin <simon.sapin@exyr.org> |
 | utf8_iter@1.0.4 | Apache-2.0 OR MIT | https://github.com/hsivonen/utf8_iter | Henri Sivonen <hsivonen@hsivonen.fi> |
@@ -656,7 +662,7 @@ The following tables identify every locked package, its original license express
 | tinyglobby@0.2.17 | MIT | https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz |  |
 | tslib@2.8.1 | 0BSD | https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz |  |
 | typescript@5.9.3 | Apache-2.0 | https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz |  |
-| vite@7.3.7 | MIT | https://registry.npmjs.org/vite/-/vite-7.3.7.tgz |  |
+| vite@7.3.8 | MIT | https://registry.npmjs.org/vite/-/vite-7.3.8.tgz |  |
 | vitefu@1.1.3 | MIT | https://registry.npmjs.org/vitefu/-/vitefu-1.1.3.tgz |  |
 | zimmerframe@1.1.4 | MIT | https://registry.npmjs.org/zimmerframe/-/zimmerframe-1.1.4.tgz |  |
 

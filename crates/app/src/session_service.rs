@@ -515,7 +515,7 @@ fn build_test_mode(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_application::DurableSessionState;
     use racoon_core::KeyEvent;
     use racoon_data::repository::{
@@ -563,7 +563,7 @@ mod tests {
         SessionCompletion {
             session_id: SessionId::parse(session_id).expect("fixture UUIDv7"),
             completed_at: "2026-07-16T12:00:00Z"
-                .parse::<DateTime<Utc>>()
+                .parse::<Timestamp>()
                 .expect("fixed timestamp"),
             final_stats: final_stats(),
             mode_type: "custom".to_string(),
@@ -589,7 +589,7 @@ mod tests {
             serde_json::json!({"language": "en"}),
             "en",
             "2026-07-16T10:00:00Z"
-                .parse::<DateTime<Utc>>()
+                .parse::<Timestamp>()
                 .expect("fixed timestamp"),
         )
         .expect("fixture start");
@@ -843,7 +843,7 @@ mod tests {
             match changed_field {
                 "score" => changed.final_stats.wpm += 1.0,
                 "replay" => changed.replay_frames[0].key = "x".into(),
-                "timestamp" => changed.completed_at += chrono::Duration::seconds(1),
+                "timestamp" => changed.completed_at += jiff::SignedDuration::from_secs(1),
                 "language" => {
                     changed.language = "ru".into();
                     changed.mode_config = serde_json::json!({"language": "ru"});

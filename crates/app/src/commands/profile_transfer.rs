@@ -3,7 +3,6 @@
 
 //! Tauri adapters for versioned portable profile transfer.
 
-use chrono::Utc;
 use racoon_core::CoreEngine;
 use racoon_data::profile_transfer::{
     apply_profile_import, export_profile as export_profile_document, plan_profile_import,
@@ -48,7 +47,7 @@ fn export_profile_with_state(state: &AppState) -> Result<String, AppError> {
     let profile = export_profile_document(
         &state.db,
         env!("CARGO_PKG_VERSION"),
-        &Utc::now().to_rfc3339(),
+        &racoon_core::clock::now_rfc3339(),
     )?;
     serde_json::to_string(&profile).map_err(AppError::from)
 }
@@ -144,7 +143,7 @@ fn restore_database_with_state(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_application::{
         SessionWallClock, StartupRecoveryCoordinator, StartupRecoveryGate,
         StartupRecoveryRetryPolicy, StartupRecoverySleeper,
@@ -167,10 +166,10 @@ mod tests {
     struct FixedClock;
 
     impl SessionWallClock for FixedClock {
-        fn utc_now(&self) -> DateTime<Utc> {
-            DateTime::parse_from_rfc3339("2026-08-06T12:00:00Z")
+        fn utc_now(&self) -> Timestamp {
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp("2026-08-06T12:00:00Z")
                 .expect("timestamp")
-                .with_timezone(&Utc)
         }
     }
 
@@ -280,7 +279,7 @@ mod tests {
 #[cfg(test)]
 mod restore_tests {
     use super::*;
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_application::{
         SessionWallClock, StartupRecoveryCoordinator, StartupRecoveryGate,
         StartupRecoveryRetryPolicy, StartupRecoverySleeper,
@@ -298,10 +297,10 @@ mod restore_tests {
     struct FixedClock;
 
     impl SessionWallClock for FixedClock {
-        fn utc_now(&self) -> DateTime<Utc> {
-            DateTime::parse_from_rfc3339("2026-08-06T12:00:00Z")
+        fn utc_now(&self) -> Timestamp {
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp("2026-08-06T12:00:00Z")
                 .expect("timestamp")
-                .with_timezone(&Utc)
         }
     }
 

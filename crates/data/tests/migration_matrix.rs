@@ -885,7 +885,7 @@ fn pre_migration_backup_roundtrip_from_v1_fixture() {
         &live,
         &data_dir,
         "matrix-v1",
-        chrono::Utc::now(),
+        jiff::Timestamp::now(),
         racoon_data::backup::DEFAULT_KEEP,
     )
     .expect("pre-migration backup of V1 fixture");

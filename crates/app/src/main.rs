@@ -6,7 +6,7 @@
 // accessible during development.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     SessionWallClock, StartupRecoveryCoordinator, StartupRecoveryGate, StartupRecoveryRetryPolicy,
     StartupRecoverySleeper,
@@ -33,8 +33,8 @@ use state::AppState;
 struct SystemRecoveryClock;
 
 impl SessionWallClock for SystemRecoveryClock {
-    fn utc_now(&self) -> DateTime<Utc> {
-        Utc::now()
+    fn utc_now(&self) -> Timestamp {
+        Timestamp::now()
     }
 }
 
@@ -98,7 +98,7 @@ fn main() {
                 live_path,
                 &data_dir,
                 "data",
-                chrono::Utc::now(),
+                jiff::Timestamp::now(),
                 racoon_data::backup::DEFAULT_KEEP,
             )
             .is_err()

@@ -6,7 +6,7 @@
 
 use std::{collections::BTreeMap, fmt, str::FromStr};
 
-use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
+use jiff::Timestamp;
 use racoon_core::{
     analytics::{check_achievements, generate_insights, Achievement, Insight},
     consistency::{calc_consistency, ConsistencyReport},
@@ -76,58 +76,74 @@ impl std::error::Error for ReportingError {}
 
 /// A UTC calendar day used by all reporting requests and projections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct ReportingDay(NaiveDate);
+pub struct ReportingDay(jiff::civil::Date);
 
 impl ReportingDay {
     pub fn new(year: i32, month: u32, day: u32) -> Result<Self, ReportingError> {
-        NaiveDate::from_ymd_opt(year, month, day)
-            .map(Self)
-            .ok_or(ReportingError::InvalidDateRange)
+        jiff::civil::Date::new(
+            year.try_into()
+                .map_err(|_| ReportingError::InvalidDateRange)?,
+            month
+                .try_into()
+                .map_err(|_| ReportingError::InvalidDateRange)?,
+            day.try_into()
+                .map_err(|_| ReportingError::InvalidDateRange)?,
+        )
+        .ok()
+        .map(Self)
+        .ok_or(ReportingError::InvalidDateRange)
     }
 
     pub fn parse_iso(value: &str) -> Result<Self, ReportingError> {
-        NaiveDate::parse_from_str(value, "%Y-%m-%d")
+        jiff::civil::Date::strptime("%Y-%m-%d", value)
             .map(Self)
             .map_err(|_| ReportingError::InvalidDateRange)
     }
 
-    pub fn from_utc(timestamp: DateTime<Utc>) -> Self {
-        Self(timestamp.date_naive())
+    pub fn from_utc(timestamp: Timestamp) -> Self {
+        Self(timestamp.to_zoned(jiff::tz::TimeZone::UTC).date())
     }
 
-    pub const fn as_naive_date(self) -> NaiveDate {
+    pub const fn as_naive_date(self) -> jiff::civil::Date {
         self.0
     }
 
-    pub fn start_utc(self) -> Result<DateTime<Utc>, ReportingError> {
+    pub fn start_utc(self) -> Result<Timestamp, ReportingError> {
         self.0
-            .and_hms_opt(0, 0, 0)
-            .map(|timestamp| DateTime::from_naive_utc_and_offset(timestamp, Utc))
-            .ok_or(ReportingError::DateArithmeticOverflow)
+            .at(0, 0, 0, 0)
+            .to_zoned(jiff::tz::TimeZone::UTC)
+            .map(|z| z.timestamp())
+            .map_err(|_| ReportingError::DateArithmeticOverflow)
     }
 
     pub fn next_day(self) -> Result<Self, ReportingError> {
         self.0
-            .checked_add_signed(Duration::days(1))
+            .tomorrow()
+            .ok()
             .map(Self)
             .ok_or(ReportingError::DateArithmeticOverflow)
     }
 
     pub fn days_before(self, days: i64) -> Result<Self, ReportingError> {
         self.0
-            .checked_sub_signed(Duration::days(days))
+            .checked_sub(
+                jiff::Span::new()
+                    .try_days(days)
+                    .map_err(|_| ReportingError::DateArithmeticOverflow)?,
+            )
+            .ok()
             .map(Self)
             .ok_or(ReportingError::DateArithmeticOverflow)
     }
 
     pub fn signed_days_since(self, earlier: Self) -> i64 {
-        (self.0 - earlier.0).num_days()
+        (self.0 - earlier.0).get_days() as i64
     }
 }
 
 impl fmt::Display for ReportingDay {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.format("%Y-%m-%d").fmt(formatter)
+        self.0.fmt(formatter)
     }
 }
 
@@ -162,7 +178,7 @@ impl InclusiveDateRange {
     }
 
     /// Converts the closed day range to a deterministic half-open UTC range.
-    pub fn half_open_utc(self) -> Result<(DateTime<Utc>, DateTime<Utc>), ReportingError> {
+    pub fn half_open_utc(self) -> Result<(Timestamp, Timestamp), ReportingError> {
         Ok((self.start.start_utc()?, self.end.next_day()?.start_utc()?))
     }
 
@@ -396,7 +412,7 @@ impl RelativeReportingPeriod {
 
     /// Preserves the existing inclusive behavior: a seven-day lookback covers
     /// today plus the preceding seven calendar days.
-    pub fn range_ending_at(self, now: DateTime<Utc>) -> Result<InclusiveDateRange, ReportingError> {
+    pub fn range_ending_at(self, now: Timestamp) -> Result<InclusiveDateRange, ReportingError> {
         let end = ReportingDay::from_utc(now);
         InclusiveDateRange::new(end.days_before(self.days_back())?, end)
     }
@@ -474,7 +490,7 @@ impl Default for ListTestHistoryRequest {
 #[derive(Debug, Clone, PartialEq)]
 pub struct HistoryItem {
     session_id: SessionId,
-    completed_at: DateTime<Utc>,
+    completed_at: Timestamp,
     mode: ReportingMode,
     language: Option<ReportingLanguage>,
     duration_ms: u64,
@@ -489,7 +505,7 @@ impl HistoryItem {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         session_id: SessionId,
-        completed_at: DateTime<Utc>,
+        completed_at: Timestamp,
         mode: ReportingMode,
         language: Option<ReportingLanguage>,
         duration_ms: u64,
@@ -519,7 +535,7 @@ impl HistoryItem {
         &self.session_id
     }
 
-    pub const fn completed_at(&self) -> DateTime<Utc> {
+    pub const fn completed_at(&self) -> Timestamp {
         self.completed_at
     }
 
@@ -633,7 +649,7 @@ impl HistoryPage {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TestDetails {
     session_id: SessionId,
-    completed_at: DateTime<Utc>,
+    completed_at: Timestamp,
     mode: ReportingMode,
     language: Option<ReportingLanguage>,
     lesson_id: Option<ReportingLessonId>,
@@ -655,7 +671,7 @@ impl TestDetails {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         session_id: SessionId,
-        completed_at: DateTime<Utc>,
+        completed_at: Timestamp,
         mode: ReportingMode,
         language: Option<ReportingLanguage>,
         lesson_id: Option<ReportingLessonId>,
@@ -704,7 +720,7 @@ impl TestDetails {
         &self.session_id
     }
 
-    pub const fn completed_at(&self) -> DateTime<Utc> {
+    pub const fn completed_at(&self) -> Timestamp {
         self.completed_at
     }
 
@@ -1197,7 +1213,7 @@ pub struct PersonalBestEntry {
     best_accuracy_session_id: Option<SessionId>,
     best_consistency: Option<f64>,
     best_consistency_session_id: Option<SessionId>,
-    updated_at: DateTime<Utc>,
+    updated_at: Timestamp,
 }
 
 impl PersonalBestEntry {
@@ -1210,7 +1226,7 @@ impl PersonalBestEntry {
         best_accuracy_session_id: Option<SessionId>,
         best_consistency: Option<f64>,
         best_consistency_session_id: Option<SessionId>,
-        updated_at: DateTime<Utc>,
+        updated_at: Timestamp,
     ) -> Result<Self, ReportingError> {
         validate_score(best_wpm)?;
         validate_percentage(best_accuracy)?;
@@ -1259,7 +1275,7 @@ impl PersonalBestEntry {
         self.best_consistency_session_id.as_ref()
     }
 
-    pub const fn updated_at(&self) -> DateTime<Utc> {
+    pub const fn updated_at(&self) -> Timestamp {
         self.updated_at
     }
 }
@@ -1267,7 +1283,7 @@ impl PersonalBestEntry {
 /// One bounded metric sample used by analytics policy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ReportingMetricSample {
-    completed_at: DateTime<Utc>,
+    completed_at: Timestamp,
     wpm: f64,
     accuracy: f64,
 }
@@ -1324,11 +1340,7 @@ impl InsightInputQuery {
 }
 
 impl ReportingMetricSample {
-    pub fn new(
-        completed_at: DateTime<Utc>,
-        wpm: f64,
-        accuracy: f64,
-    ) -> Result<Self, ReportingError> {
+    pub fn new(completed_at: Timestamp, wpm: f64, accuracy: f64) -> Result<Self, ReportingError> {
         validate_score(wpm)?;
         validate_percentage(accuracy)?;
         Ok(Self {
@@ -1338,7 +1350,7 @@ impl ReportingMetricSample {
         })
     }
 
-    pub const fn completed_at(&self) -> DateTime<Utc> {
+    pub const fn completed_at(&self) -> Timestamp {
         self.completed_at
     }
 
@@ -1514,7 +1526,7 @@ impl Default for BuildTestHistoryExportRequest {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExportRow {
     session_id: SessionId,
-    completed_at: DateTime<Utc>,
+    completed_at: Timestamp,
     mode: ReportingMode,
     wpm: f64,
     accuracy: f64,
@@ -1524,7 +1536,7 @@ pub struct ExportRow {
 impl ExportRow {
     pub fn new(
         session_id: SessionId,
-        completed_at: DateTime<Utc>,
+        completed_at: Timestamp,
         mode: ReportingMode,
         wpm: f64,
         accuracy: f64,
@@ -1546,7 +1558,7 @@ impl ExportRow {
         &self.session_id
     }
 
-    pub const fn completed_at(&self) -> DateTime<Utc> {
+    pub const fn completed_at(&self) -> Timestamp {
         self.completed_at
     }
 
@@ -1907,7 +1919,7 @@ impl WeeklySummary {
 }
 
 fn iso_week_start(day: ReportingDay) -> Result<ReportingDay, ReportingError> {
-    let offset = i64::from(day.as_naive_date().weekday().num_days_from_monday());
+    let offset = i64::from(day.as_naive_date().weekday().to_monday_zero_offset());
     day.days_before(offset)
 }
 
@@ -2052,7 +2064,7 @@ impl<'a, P: AnalyticsReportingPort + ?Sized, C: SessionWallClock + ?Sized>
                     .map_err(|_| ReportingError::InvariantViolation)?,
                 i64::try_from(achievement_inputs.lessons_completed())
                     .map_err(|_| ReportingError::InvariantViolation)?,
-                Utc::now().to_rfc3339(),
+                racoon_core::clock::now_rfc3339(),
             ),
             generate_insights(
                 weighted_daily_average(

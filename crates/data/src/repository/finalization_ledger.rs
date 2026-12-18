@@ -4,7 +4,7 @@
 //! It never writes tests, replays, statistics, lessons, or other completion
 //! effects; later orchestration must compose those effects atomically.
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntentFingerprint, DurableSessionState, FinalizationCommitOutcome,
     FinalizationConflict, FinalizationLedger, FinalizationLedgerClaimOutcome,
@@ -32,7 +32,7 @@ impl FinalizationLedger for SqliteFinalizationLedger<'_> {
         &self,
         session_id: &SessionId,
         expected_fingerprint: &CompletionIntentFingerprint,
-        claimed_at: DateTime<Utc>,
+        claimed_at: Timestamp,
     ) -> Result<FinalizationLedgerClaimOutcome, RecoveryPortFailure> {
         validate_session_id(session_id)?;
         self.database
@@ -121,7 +121,7 @@ impl FinalizationLedger for SqliteFinalizationLedger<'_> {
         &self,
         session_id: &SessionId,
         expected_fingerprint: &CompletionIntentFingerprint,
-        committed_at: DateTime<Utc>,
+        committed_at: Timestamp,
     ) -> Result<FinalizationCommitOutcome, RecoveryPortFailure> {
         validate_session_id(session_id)?;
         self.database
@@ -448,13 +448,13 @@ fn stored_text(value: ValueRef<'_>) -> StoredText {
     }
 }
 
-fn parse_utc(value: String) -> Option<DateTime<Utc>> {
+fn parse_utc(value: String) -> Option<Timestamp> {
     value
         .ends_with('Z')
         .then(|| {
-            DateTime::parse_from_rfc3339(&value)
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp(&value)
                 .ok()
-                .map(|value| value.with_timezone(&Utc))
         })
         .flatten()
 }
@@ -463,8 +463,8 @@ fn parse_durable_state(value: &str) -> Option<DurableSessionState> {
     serde_json::from_value(serde_json::Value::String(value.to_owned())).ok()
 }
 
-fn format_utc(value: DateTime<Utc>) -> String {
-    value.to_rfc3339_opts(SecondsFormat::Micros, true)
+fn format_utc(value: Timestamp) -> String {
+    value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ").to_string()
 }
 
 fn conflict(

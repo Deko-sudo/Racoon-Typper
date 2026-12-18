@@ -33,7 +33,7 @@ racoon-resources = { path = "crates/resources" }
 racoon-application = { path = "crates/application" }
 
 # Shared deps
-chrono = { version = "0.4", features = ["serde"] }
+jiff = { version = "0.2", features = ["serde"] }
 sha2 = "0.10"
 uuid = { version = "1", features = ["serde", "v7"] }
 

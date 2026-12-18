@@ -54,13 +54,10 @@ pub fn backup_rotation_dir(data_dir: &Path) -> PathBuf {
 /// The name is `<prefix>-<YYYYMMDDTHHMMSSZ><PREMIGRATION_SUFFIX>`. The timestamp
 /// is fixed-width UTC so that lexicographic filename order matches chronological
 /// order, which `rotate_backups` relies on.
-pub fn premigration_backup_filename(
-    prefix: &str,
-    timestamp: chrono::DateTime<chrono::Utc>,
-) -> String {
+pub fn premigration_backup_filename(prefix: &str, timestamp: jiff::Timestamp) -> String {
     format!(
         "{prefix}-{}{PREMIGRATION_SUFFIX}",
-        timestamp.format("%Y%m%dT%H%M%SZ")
+        timestamp.strftime("%Y%m%dT%H%M%SZ")
     )
 }
 
@@ -446,7 +443,7 @@ pub fn create_pre_migration_backup(
     db_path: &Path,
     data_dir: &Path,
     prefix: &str,
-    timestamp: chrono::DateTime<chrono::Utc>,
+    timestamp: jiff::Timestamp,
     keep: usize,
 ) -> Result<PathBuf, DbError> {
     let dir = backup_rotation_dir(data_dir);
@@ -632,9 +629,9 @@ mod tests {
 
     #[test]
     fn premigration_filename_is_sortable_and_suffixed() {
-        let ts = chrono::DateTime::parse_from_rfc3339("2026-08-01T12:34:56Z")
-            .unwrap()
-            .with_timezone(&chrono::Utc);
+        let ts = jiff::fmt::temporal::DateTimeParser::new()
+            .parse_timestamp("2026-08-01T12:34:56Z")
+            .unwrap();
         let name = premigration_backup_filename("data", ts);
         assert_eq!(name, "data-20260801T123456Z.premigration.db");
         assert!(name.ends_with(PREMIGRATION_SUFFIX));
