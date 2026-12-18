@@ -8,13 +8,23 @@ The workflow only uploads a workflow artifact for review.
 ## Trigger and source identity
 
 `.github/workflows/linux-release.yml` is started with `workflow_dispatch` and
-one input: an existing immutable release tag such as `v1.4.0`.
+two inputs: `mode` (`preflight` or `release`) and `tag` (only for `release`).
 
-`validate-source` verifies the tag format and resolves `refs/tags/<tag>^{commit}`
-to a single commit. It checks that the tag matches the project version from
-`scripts/check-version.mjs`. Every dependent job checks out that exact commit
-rather than a mutable tag/branch. A local, untagged branch cannot run this
-workflow: a real release still requires the approved tag decision.
+`preflight` runs on a branch commit, rejects a non-empty tag input, requires
+the event to be a branch, requires the final `v<version>` tag to be absent and
+still runs the full dependency gate, frozen/offline build, AppImage smoke,
+Tauri signing and trusted-key signature verification. It uploads only a
+workflow preflight artifact and never generates a release manifest or
+publishes anything. This is the branch/CI dry run used before creating a tag.
+
+`release` requires an existing immutable tag such as `v1.4.0`. `validate-source`
+verifies the tag format and resolves `refs/tags/<tag>^{commit}` to a single
+commit, checks that the tag matches the project version from
+`scripts/check-version.mjs`, signs the tag-built AppImage, verifies it with the
+trusted public key, generates/verifies the Linux manifest and uploads the
+release workflow artifact. Every dependent job checks out that exact commit
+rather than a mutable tag/branch. A real release still requires the approved
+tag decision.
 
 ## Required repository configuration
 
