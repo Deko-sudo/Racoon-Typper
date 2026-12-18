@@ -168,7 +168,6 @@ jobs:
           RELEASE_COMMIT: ${{ needs.validate-source.outputs.commit }}
           RELEASE_VERSION: ${{ needs.validate-source.outputs.version }}
           PACKAGE_PREFIX: target/release/bundle/appimage
-          CARGO_NET_OFFLINE: "true"
           APPIMAGE_EXTRACT_AND_RUN: "1"
           CI: "true"
         run: |
