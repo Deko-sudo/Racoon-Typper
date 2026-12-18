@@ -104,7 +104,10 @@ jobs:
       - name: Test vendored source provenance
         run: node --test scripts/vendor-provenance.test.mjs
       - name: Check vendored GLib against registry advisories
-        run: node scripts/check-vendored-glib-advisories.mjs
+        run: |
+          # Reuse the RustSec snapshot refreshed by the mandatory workspace audit above.
+          cargo fetch --locked --manifest-path scripts/glib-advisory-reference/Cargo.toml
+          CARGO_NET_OFFLINE=true node scripts/check-vendored-glib-advisories.mjs
       - name: Upload licensing reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
