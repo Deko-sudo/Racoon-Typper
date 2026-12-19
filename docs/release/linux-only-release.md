@@ -1,14 +1,18 @@
 # Linux-only release candidate workflow
 
-This is a separate, manual workflow for releasing the Linux x86_64 AppImage
+This is a separate workflow for releasing the Linux x86_64 AppImage
 without changing the Windows/macOS requirements of `release-candidate.yml` or
 `promote-release.yml`. It never creates, updates or publishes a GitHub release.
 The workflow only uploads a workflow artifact for review.
 
 ## Trigger and source identity
 
-`.github/workflows/linux-release.yml` is started with `workflow_dispatch` and
-two inputs: `mode` (`preflight` or `release`) and `tag` (only for `release`).
+`.github/workflows/linux-release.yml` runs preflight on pull requests to `master`.
+Creating the exact tag `v1.4.0` triggers the release build. The tag must
+resolve to the event commit and the current tip of `master`. A moved or
+deleted tag fails validation. Manual dispatch requires the workflow on
+the default branch. Keep v1.3.1 marked Latest so legacy clients can still
+download its updater manifest. Publish no updater manifest for Linux alone.
 
 `preflight` runs on a branch commit, rejects a non-empty tag input, requires
 the event to be a branch, requires the final `v<version>` tag to be absent and
