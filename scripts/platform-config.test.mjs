@@ -23,9 +23,12 @@ for (const [platform, targets] of Object.entries({ linux: ['deb', 'rpm', 'appima
     assert.equal(base.plugins.updater, undefined);
   });
 }
-test('Windows embeds the offline WebView2 installer and retains the existing installer upgrade scope', () => {
+test('Windows offers compact and offline WebView2 installation and retains the existing installer upgrade scope', () => {
   const windows = json('crates/app/tauri.windows.conf.json').bundle.windows;
-  assert.deepEqual(windows.webviewInstallMode, { type: 'offlineInstaller' });
+  assert.deepEqual(windows.webviewInstallMode, { type: 'downloadBootstrapper' });
+  assert.deepEqual(json('crates/app/windows-offline.json'), {
+    bundle: { windows: { webviewInstallMode: { type: 'offlineInstaller' } } }
+  });
   assert.equal(windows.nsis.installMode, 'perMachine');
   assert.equal(base.bundle.targets, undefined, 'targets must come from the host override');
 });

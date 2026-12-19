@@ -2,7 +2,9 @@
 # Copyright 2026 Racoon Typper Contributors
 # CI investigation only: UIA controls + OS-injected Unicode, not a hardware/DPI test.
 param([Parameter(Mandatory=$true)][int]$AppProcessId,
-      [Parameter(Mandatory=$true)][string]$Evidence)
+      [Parameter(Mandatory=$true)][string]$Evidence,
+      [ValidateSet('en','ru')][string]$InputLanguage = 'en',
+      [switch]$TypingOnly)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
   throw 'Use only on a disposable GitHub-hosted runner, never a personal desktop.'
@@ -61,7 +63,8 @@ function Type-Test {
   [void][NativeProbe]::SetForegroundWindow($handle)
   $inputElement.SetFocus()
   if ([NativeProbe]::GetForegroundWindow() -ne $handle) { throw 'Runner cannot focus the application' }
-  foreach ($character in 'asdf'.ToCharArray()) {
+  $text = if ($InputLanguage -eq 'ru') { (-join [char[]](0x444,0x44B,0x432,0x430)) } else { 'asdf' }
+  foreach ($character in $text.ToCharArray()) {
     [NativeProbe]::Type($character)
     Start-Sleep -Milliseconds 200
   }
@@ -71,6 +74,7 @@ try {
   Invoke-Name 'Texts'
   Invoke-Name 'Start'
   Type-Test
+  if ($TypingOnly) { Start-Sleep -Seconds 2; return }
   Invoke-Name 'Restart'
   Type-Test
   $gallery = Join-Path ([Environment]::GetFolderPath('MyPictures')) 'Raccoon Typer'

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Racoon Typper Contributors
+import hashlib
 import importlib.util
+import runpy
 from contextlib import closing
 import os
 from pathlib import Path
@@ -26,6 +28,18 @@ with sqlite3.connect(p) as db:
  db.execute('CREATE TABLE IF NOT EXISTS custom_texts(name TEXT,text TEXT,language TEXT,created_at TEXT,use_count INTEGER)')
 while True: time.sleep(.1)
 '''
+
+
+class NsisDigestTests(unittest.TestCase):
+    def test_only_the_nsis_marker_changes(self):
+        digest = runpy.run_path(str(SCRIPT.with_name("windows-nsis-hash.py")))["expected_digest"]
+        original = b"MZ\0__TAURI_BUNDLE_TYPE_VAR_UNK\0payload"
+        installed = b"MZ\0__TAURI_BUNDLE_TYPE_VAR_NSS\0payload"
+        self.assertEqual(digest(original), hashlib.sha256(installed).hexdigest())
+        self.assertNotEqual(digest(original), hashlib.sha256(installed + b"!").hexdigest())
+        for unexpected in (b"MZ", installed, original * 2, original + installed):
+            with self.assertRaises(ValueError):
+                digest(unexpected)
 
 
 class DesktopSmokeTests(unittest.TestCase):
