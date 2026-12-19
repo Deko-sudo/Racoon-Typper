@@ -14,14 +14,14 @@ const step = (text, name) => {
   return text.slice(start, next < 0 ? undefined : next);
 };
 
-test('Linux workflow is manual, read-only and has no publishing step', () => {
+test('Linux workflow is read-only and has no publishing step', () => {
   assert.match(workflow, /^name: Linux release candidate$/m);
-  assert.match(workflow, /^on:\n  pull_request:\n    branches: \[master\]\n  workflow_dispatch:\n    inputs:\n      mode:/m);
+  assert.match(workflow, /^on:\n  pull_request:\n    branches: \[master\]\n  push:\n    tags: \['v1\.4\.0'\]\n  workflow_dispatch:\n    inputs:\n      mode:/m);
   assert.match(workflow, /options:\n          - preflight\n          - release/);
   assert.match(workflow, /default: preflight/);
   assert.match(workflow, /tag:\n        description: "Existing immutable release tag[\s\S]*?required: false/);
   assert.match(workflow, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
-  assert.match(workflow, /\$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.mode \|\| 'preflight' \}\}/);
+  assert.match(workflow, /\$\{\{ github\.event_name == 'push' && 'release' \|\| github\.event_name == 'workflow_dispatch' && inputs\.mode \|\| 'preflight' \}\}/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   const jobsSection = workflow.slice(workflow.indexOf('\njobs:\n'));
   const jobs = [...jobsSection.matchAll(/^  ([\w-]+):\n/gm)].map(match => match[1]);
@@ -39,6 +39,10 @@ test('preflight runs on a branch without a tag; release requires an immutable ta
   const source = job('validate-source');
   assert.match(source, /ref: \$\{\{ inputs\.mode == 'release' && inputs\.tag \|\| \(github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.sha \|\| github\.sha\) \}\}/);
   assert.match(source, /fetch-depth: 0/);
+  assert.ok(source.includes('test "$commit" = "$(git rev-parse refs/remotes/origin/master)"'));
+  assert.ok(source.includes('test "$TAG_CREATED" = "true"'));
+  assert.equal(source.split("github.event_name == 'push' && github.ref_name || inputs.tag").length, 3);
+  assert.match(source, /release\)[\s\S]*?test "\$commit" = "\$EVENT_SHA"[^]*?preflight\)/);
   assert.match(source, /case "\$mode" in/);
   assert.match(source, /release\)[\s\S]*?git rev-parse --verify --quiet "refs\/tags\/\$tag" >\/dev\/null/);
   assert.match(source, /git rev-parse --verify "refs\/tags\/\$tag\^\{commit\}"/);

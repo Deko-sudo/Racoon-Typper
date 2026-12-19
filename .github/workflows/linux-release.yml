@@ -3,6 +3,8 @@ name: Linux release candidate
 on:
   pull_request:
     branches: [master]
+  push:
+    tags: ['v1.4.0']
   workflow_dispatch:
     inputs:
       mode:
@@ -41,9 +43,10 @@ jobs:
       - name: Resolve source identity for preflight or immutable release
         id: source
         env:
+          TAG_CREATED: ${{ github.event.created }}
           EVENT_NAME: ${{ github.event_name }}
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          MODE: ${{ github.event_name == 'push' && 'release' || github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
           EVENT_REF_TYPE: ${{ github.ref_type }}
           EVENT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         shell: bash
@@ -57,6 +60,12 @@ jobs:
               git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null
               commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
               test "$commit" = "$(git rev-parse HEAD)"
+              if [ "$EVENT_NAME" = "push" ]; then
+                test "$TAG_CREATED" = "true"
+                test "$EVENT_REF_TYPE" = "tag"
+                test "$commit" = "$EVENT_SHA"
+              fi
+              test "$commit" = "$(git rev-parse refs/remotes/origin/master)"
               ;;
             preflight)
               test -z "$tag" || { echo "::error::preflight mode must not specify a tag" >&2; exit 1; }
@@ -79,8 +88,8 @@ jobs:
       - name: Verify project version for preflight or release
         id: version
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          MODE: ${{ github.event_name == 'push' && 'release' || github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
