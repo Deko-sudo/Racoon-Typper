@@ -68,8 +68,12 @@ tags/assets do not acquire later fixes. Install Tauri's platform prerequisites
 the same commands above. Tauri automatically merges `tauri.windows.conf.json`
 or `tauri.macos.conf.json` with the common configuration.
 
-Windows produces NSIS with the offline WebView2 installer embedded (a larger
-download; installation retains the existing administrator/per-machine scope).
+Windows produces a per-machine NSIS installer. The default package downloads
+the WebView2 bootstrapper if the runtime is missing. For offline installation
+use the larger offline EXE. To package it from the same x64 build, first save
+the default installer elsewhere, then run
+`node scripts/tauri.mjs bundle --ci --target x86_64-pc-windows-msvc --config windows-offline.json`.
+Both variants require administrator privileges and share the system runtime.
 macOS produces `.app` and DMG; the configured minimum is 13.3. Build separately
 on Intel and Apple Silicon. That minimum is a compatibility setting, not a
 verified support promise. The candidate workflow produces both architectures.
