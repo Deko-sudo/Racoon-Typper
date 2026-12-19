@@ -48,7 +48,10 @@ try {
   Install-PackageFile $package.FullName
   $report.installed_bytes = (Get-ChildItem $dir -File -Recurse -Force | Measure-Object Length -Sum).Sum
   $report.binary = (Get-FileHash $exe).Hash
-  if ($report.binary -ne ((Get-Content windows-rc/binary.sha256 -Raw) -split '\s+')[0]) { throw 'Installed binary mismatch' }
+  $expected = (Get-Content windows-rc/installed.sha256 -Raw).Trim()
+  if ($expected -notmatch '^[0-9a-f]{64}$' -or $report.binary -ne $expected) {
+    throw "Installed binary mismatch: expected $expected, got $($report.binary)"
+  }
   if ($Scenario -in 'compact','offline') {
     python scripts/desktop-runtime-smoke.py --executable $exe --evidence evidence
     if ($LASTEXITCODE -ne 0) { throw 'Offline launch or restart failed' }

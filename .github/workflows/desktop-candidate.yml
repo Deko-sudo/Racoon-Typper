@@ -74,6 +74,7 @@ jobs:
           sha256sum "$root/racoon-app.exe" > windows-rc/binary.sha256
           node scripts/tauri.mjs bundle --ci --target x86_64-pc-windows-msvc --config windows-offline.json
           sha256sum -c windows-rc/binary.sha256
+          python scripts/windows-nsis-hash.py "$root/racoon-app.exe" > windows-rc/installed.sha256
           cp "$root/bundle/nsis/$name-setup.exe" "windows-rc/$name-offline-setup.exe"
           test "$(stat -c %s "windows-rc/$name-offline-setup.exe")" -gt "$(stat -c %s "windows-rc/$name-setup.exe")"
           cp "windows-rc/$name-setup.exe" "$root/bundle/nsis/$name-setup.exe"
@@ -93,7 +94,7 @@ jobs:
             node scripts/verify-tauri-signature.mjs "$file" "$file.sig"
           done
           cd windows-rc
-          sha256sum *.exe *.sig binary.sha256 commit.txt > SHA256SUMS
+          sha256sum *.exe *.sig binary.sha256 installed.sha256 commit.txt > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: runner.os == 'Windows' && github.head_ref == 'ci/win64-1.4.1' && github.event.pull_request.head.repo.full_name == github.repository
         with:
