@@ -1,5 +1,20 @@
 # Release evidence and reproducibility
 
+## Current schema-2 integration — 2026-12-12
+
+New tagged RCs use `scripts/release-assets.mjs`: the manifest records the validated
+commit, tag, per-platform packages and flat asset names/sizes/SHA-256. It requires
+Mac Intel/ARM DMGs, their detached signatures and native UI/selector/runtime
+records, plus Windows and Fedora RPM evidence. SHA256SUMS covers the inventory
+and all published payload/evidence files. It does not cover itself. Promotion
+checks the actual draft set/sizes before making it public; authenticated byte
+and trusted-signature verification remain release acceptance actions.
+
+This wiring is not evidence that a new tagged release ran. See
+[desktop readiness](release/desktop-readiness.md). The earlier evidence model
+below is preserved for historical releases; its old field set is not schema 2.
+
+
 Each release candidate attaches these files to its draft GitHub release:
 
 - `SHA256SUMS` for every uploaded artifact and release-evidence file;

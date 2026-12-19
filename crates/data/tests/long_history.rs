@@ -19,7 +19,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use chrono::{Duration as ChronoDuration, TimeZone, Utc};
 use racoon_data::db::Database;
 use racoon_data::repository::{
     PersonalBestsRepository, SqlitePersonalBestsRepository, SqliteTestRepository, TestRepository,
@@ -76,13 +75,13 @@ fn seed_history(conn: &mut Connection, count: usize) {
                 _ => "custom",
             };
             let language = if i % 5 == 0 { "ru" } else { "en" };
-            let created_at = Utc
-                .with_ymd_and_hms(2026, 1, 1, 0, 0, 0)
-                .single()
+            let created_at = "2026-01-01T00:00:00Z"
+                .parse::<jiff::Timestamp>()
                 .expect("fixed timestamp")
-                .checked_add_signed(ChronoDuration::seconds(i as i64))
+                .checked_add(jiff::SignedDuration::from_secs(i as i64))
                 .expect("fixture timestamp in range")
-                .to_rfc3339();
+                .strftime("%Y-%m-%dT%H:%M:%S+00:00")
+                .to_string();
             let wpm = 40.0 + (i % 30) as f64;
             // Use a distinct session_id per row.
             let session_id = format!("lh-session-{i}");

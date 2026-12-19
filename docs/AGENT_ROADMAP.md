@@ -1,12 +1,20 @@
-# Racoon Typper — Agent Roadmap (GPT-5.6 Terra / Hemes Agent)
+# Racoon Typper — Agent Roadmap: historical handoff
 
-Self-contained handoff brief. This document fully replaces any earlier
-conversation for the agent that receives it. Read it top to bottom and treat
-the repository as the source of truth for anything not covered here.
+The August handoff below is historical. It is not a new authorization or the
+current execution queue. Follow [ROADMAP.md](../ROADMAP.md), the user's current
+instructions and [desktop readiness](release/desktop-readiness.md).
+
+**Current reconciliation — 2026-12-12:** candidate metadata is 1.3.1, feature
+stores and live durable completion are implemented, whole-file restore is
+exposed through guarded Settings/IPC, and native EN repeat/PNG/clipboard has
+fixed-probe Intel/ARM evidence. Remaining work: tagged release acceptance,
+physical platform checks, retention policy, partial IPC contracts and remaining
+reporting slices. Flatpak runtime/distribution remains separate. Current code
+and CI evidence override dated task/checklist statements below.
 
 **Repo:** https://github.com/Deko-sudo/Racoon-Typper — branch `master`
-**Working copy:** `/home/yago/Desktop/racoon-typper` (mixed working tree shared with other agents)
-**Product version:** 1.1.0 (source: `[workspace.package]` in root `Cargo.toml`)
+**Historical working copy:** `/home/yago/Desktop/racoon-typper` (not a current checkout instruction)
+**Historical product version (August):** 1.1.0 (source: `[workspace.package]` in root `Cargo.toml`)
 **Commit author identity:** `Racoon Typper <racoon@typper.dev>`
 **Updated:** 2026-08-06 — verify the local `master` HEAD with `git log --oneline -1` before starting.
 
@@ -123,16 +131,16 @@ CI runs PR-checks on every push/PR (`ci.yml`); release artifacts are built only 
 | **L.** SBOM + provenance attach ✅ | **Done.** `release-candidate.yml` now attaches `racoon-typper.sbom.cdx.json`, `PROVENANCE_ATTESTATION.md`, and a `release-manifest.json` (tag, source commit, evidence filenames) under `artifacts/release-evidence/`; it verifies the SBOM component version matches the release tag before publication. `SHA256SUMS` covers binaries and evidence files. Reproducibility boundary (source-to-artifact provenance, not byte-for-byte) documented in `docs/release-evidence.md`. OIDC/SLSA-style cryptographic attestation remains a separate gate. |
 | **M.** Linux smoke ✅ | **Done.** `scripts/linux-package-smoke.sh` automates the clean-install journey (install → launch → short test → persist → restart → backup/export → clean exit) and is wired into `release-candidate.yml`. See `docs/release-workflow.md`. |
 | **N.** Flatpak redesign | Source build in the manifest (not a prebuilt binary), narrow permissions, pinned runtime; install+launch smoke. **In progress** — `com.racoon.typper.json` WIP rewrites the manifest to source-build and narrows permissions. |
-| **O.** AppImage workflow revamp | Pin `appimagetool`, remove stale defaults, fix path/version variables, explicit failures, smoke. **Next.** |
+| **O.** AppImage workflow revamp ✅ | **Done.** The original framing (pin `appimagetool`, stale defaults) predates the Task K bundler-based workflow: the `.AppImage` is produced by the Tauri bundler from a tag checkout with no hand-rolled packaging paths left. Delivered the missing piece — an isolated launch/persistence smoke (`scripts/appimage-smoke.sh`) wired into release-candidate as a draft gate alongside the deb and NSIS smokes, with a documented linuxdeploy supply-chain boundary (`docs/release-workflow.md`) since `tauri-cli` exposes no checksum pin for its downloaded tool image. |
 | **P.** PKGBUILD verification | Reproducible `makepkg`, `sha256sums` pinned, Apache metadata, test in a clean Arch container (may need owner). |
-| **Q.** Windows clean-smoke | NSIS install → launch → first screen → save → exit on clean Windows (`windows-latest` runner or a VM the owner provisions); automate what is possible. |
+| **Q.** Windows clean-smoke ✅ | **Done.** Automated on the `windows-latest` runner (`scripts/windows-nsis-smoke.ps1`): silent NSIS install → launch with WebView2 tolerance → main-window assertion (first screen) → durable session-ledger probe (live session started) → best-effort typed-session check → restart retains data. Typed-input persistence cannot be asserted reliably on CI runners because time-mode timers intentionally start at the first delivered keystroke; closing that evidence gap needs a desktop UI automation harness (e.g. tauri-driver) — recorded as future work. No owner-provisioned VM required. |
 
 ### Block D — Phase 7 + Phase 8 prep
 
 | Task | Scope |
 |---|---|
-| **R.** IPC contract audit/typification | Enumerate every Tauri command, DTO and error envelope; add contract tests asserting stable surfaces; document the intended client/server boundaries per Gate G3. |
-| **S.** `App.svelte` decomposition (TD3) | Move interaction state into feature stores (Svelte); keep the backend-boundary model; no user-visible feature change; long-term phase 8 prep. |
+| **R.** IPC contract audit/typification — partial | Enumerate every Tauri command, DTO and error envelope; add contract tests asserting stable surfaces; document the intended client/server boundaries per Gate G3. |
+| **S.** `App.svelte` decomposition (TD3) — implemented | Session/settings/content stores exist. Preserve the accepted navigation/view shell and regression coverage. |
 
 ---
 

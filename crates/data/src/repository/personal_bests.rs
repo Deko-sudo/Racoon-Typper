@@ -222,7 +222,7 @@ impl<'a> PersonalBestsRepository for SqlitePersonalBestsRepository<'a> {
             wpm,
             accuracy,
             test_id,
-            &chrono::Utc::now().to_rfc3339(),
+            &racoon_core::clock::now_rfc3339(),
         )
     }
 }
@@ -263,7 +263,7 @@ mod tests {
         let test_repo = SqliteTestRepository::new(conn);
         let record = TestRecord {
             session_id: SessionId::from(format!("personal-best-{wpm}-{acc}")),
-            created_at: chrono::Utc::now().to_rfc3339(),
+            created_at: racoon_core::clock::now_rfc3339(),
             mode_type: "time".to_string(),
             mode_config: serde_json::json!({"duration": 30}),
             language: "en".to_string(),

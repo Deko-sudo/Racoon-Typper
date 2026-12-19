@@ -30,3 +30,10 @@ Thumbs.db
 
 # Build artifacts
 *.pkg.tar.zst
+
+# Agent working files (not part of the project)
+.hermes/
+.zcode/
+rdmglm.md
+# Python release-check bytecode
+__pycache__/

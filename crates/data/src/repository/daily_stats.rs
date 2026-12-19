@@ -170,11 +170,11 @@ impl<'a> DailyStatsRepository for SqliteDailyStatsRepository<'a> {
     }
 
     fn get_last_30_days(&self) -> Result<Vec<DailyStats>, DbError> {
-        let now = chrono::Utc::now();
-        let from = (now - chrono::Duration::days(30))
-            .format("%Y-%m-%d")
+        let now = jiff::Zoned::now();
+        let from = (&now - jiff::SignedDuration::from_hours(720))
+            .strftime("%Y-%m-%d")
             .to_string();
-        let to = now.format("%Y-%m-%d").to_string();
+        let to = now.strftime("%Y-%m-%d").to_string();
         self.get_range(&from, &to)
     }
 }
@@ -190,7 +190,7 @@ mod tests {
     }
 
     fn today() -> String {
-        chrono::Utc::now().format("%Y-%m-%d").to_string()
+        jiff::Zoned::now().strftime("%Y-%m-%d").to_string()
     }
 
     #[test]
@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn get_last_30_days_returns_recent() {
         let repo = setup();
-        let now = chrono::Utc::now().format("%Y-%m-%d").to_string();
+        let now = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
         repo.update_after_test(&now, 30000, 100, 40.0, 90.0)
             .unwrap();
         let range = repo.get_last_30_days().unwrap();

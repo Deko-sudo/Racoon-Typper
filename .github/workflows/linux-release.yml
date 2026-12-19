@@ -1,0 +1,250 @@
+name: Linux release candidate
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    tags: ['v1.4.0']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preflight (branch commit) or release (existing immutable tag)"
+        required: true
+        default: preflight
+        type: choice
+        options:
+          - preflight
+          - release
+      tag:
+        description: "Existing immutable release tag for mode=release (for example, v1.4.0); empty for preflight"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  validate-source:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.source.outputs.mode }}
+      tag: ${{ steps.source.outputs.tag }}
+      commit: ${{ steps.source.outputs.commit }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.mode == 'release' && inputs.tag || (github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha) }}
+          fetch-depth: 0
+      - name: Resolve source identity for preflight or immutable release
+        id: source
+        env:
+          TAG_CREATED: ${{ github.event.created }}
+          EVENT_NAME: ${{ github.event_name }}
+          MODE: ${{ github.event_name == 'push' && 'release' || github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+          EVENT_REF_TYPE: ${{ github.ref_type }}
+          EVENT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mode="$MODE"
+          tag="$RELEASE_TAG"
+          case "$mode" in
+            release)
+              [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$ ]]
+              git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null
+              commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+              test "$commit" = "$(git rev-parse HEAD)"
+              if [ "$EVENT_NAME" = "push" ]; then
+                test "$TAG_CREATED" = "true"
+                test "$EVENT_REF_TYPE" = "tag"
+                test "$commit" = "$EVENT_SHA"
+              fi
+              test "$commit" = "$(git rev-parse refs/remotes/origin/master)"
+              ;;
+            preflight)
+              test -z "$tag" || { echo "::error::preflight mode must not specify a tag" >&2; exit 1; }
+              if [ "$EVENT_NAME" != "pull_request" ]; then
+                test "$EVENT_REF_TYPE" = "branch" || { echo "::error::preflight mode must run on a branch" >&2; exit 1; }
+              fi
+              commit=$(git rev-parse HEAD)
+              test "$commit" = "$EVENT_SHA"
+              tag=""
+              ;;
+            *)
+              echo "::error::unknown mode: $mode" >&2
+              exit 1
+              ;;
+          esac
+          printf 'mode=%s\ntag=%s\ncommit=%s\n' "$mode" "$tag" "$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Verify project version for preflight or release
+        id: version
+        env:
+          MODE: ${{ github.event_name == 'push' && 'release' || github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node scripts/check-version.mjs --print)"
+          if [ "$MODE" = "release" ]; then
+            test "$version" = "${RELEASE_TAG#v}"
+          else
+            if git rev-parse --verify --quiet "refs/tags/v${version}" >/dev/null; then
+              echo "::error::preflight mode requires the final tag to be absent" >&2
+              exit 1
+            fi
+          fi
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+  dependency-gate:
+    needs: validate-source
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.validate-source.outputs.commit }}
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: ""
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Install strict dependency checker
+        run: cargo install cargo-deny --locked --version 0.20.2
+      - name: Require strict Rust dependency licenses and advisories
+        run: |
+          cargo deny --locked check licenses
+          cargo deny --locked check advisories -D unmaintained -D unsound
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+      - name: Audit frontend dependencies and license policy
+        run: |
+          npm audit --prefix frontend --audit-level=moderate
+          npm run license:check --prefix frontend
+          node scripts/check-vendored-glib-advisories.mjs
+      - name: Test signature verification, manifest and workflow contracts
+        run: |
+          node --test scripts/verify-tauri-signature.test.mjs scripts/linux-release-manifest.test.mjs scripts/linux-release-workflow.test.mjs scripts/release-workflow.test.mjs scripts/release-assets.test.mjs scripts/release-docs.test.mjs
+
+  build-linux:
+    needs: [validate-source, dependency-gate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.validate-source.outputs.commit }}
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: "" # workspace Clippy remains -D warnings; do not promote upstream warnings
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev file squashfs-tools
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+      - name: Build frontend assets
+        run: npm run build --prefix frontend
+      - name: Warm locked Cargo sources for the offline build
+        run: cargo fetch --locked
+      - name: Build frozen offline x86_64 release binary
+        id: frozen
+        env:
+          RELEASE_COMMIT: ${{ needs.validate-source.outputs.commit }}
+          CARGO_NET_OFFLINE: "true"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          cargo build --release --locked --frozen --offline -p racoon-app --features tauri/custom-protocol
+          test -x target/release/racoon-app
+          sha256sum target/release/racoon-app | tee linux-binary.sha256
+      - name: Bundle Linux x86_64 AppImage from the exact commit
+        id: package
+        env:
+          RELEASE_COMMIT: ${{ needs.validate-source.outputs.commit }}
+          RELEASE_VERSION: ${{ needs.validate-source.outputs.version }}
+          PACKAGE_PREFIX: target/release/bundle/appimage
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          CI: "true"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          node scripts/tauri.mjs bundle --ci --bundles appimage
+          package="$PACKAGE_PREFIX/racoon-typper_${RELEASE_VERSION}_amd64.AppImage"
+          test -s "$package"
+          printf 'package=%s\n' "$package" >> "$GITHUB_OUTPUT"
+      - name: Verify AppImage launch, persistence and restart
+        env:
+          PACKAGE: ${{ steps.package.outputs.package }}
+        run: bash scripts/appimage-smoke.sh "$PACKAGE"
+      - name: Sign AppImage with the Tauri signer
+        env:
+          PACKAGE: ${{ steps.package.outputs.package }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PRIVATE_KEY" || { echo "::error::TAURI_SIGNING_PRIVATE_KEY is not configured" >&2; exit 1; }
+          test -s "$PACKAGE" || { echo "::error::AppImage was not built" >&2; exit 1; }
+          node frontend/node_modules/@tauri-apps/cli/tauri.js signer sign \
+            --private-key "$TAURI_SIGNING_PRIVATE_KEY" \
+            --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" \
+            "$PWD/$PACKAGE"
+          test -s "$PWD/$PACKAGE.sig"
+      - name: Verify Tauri signature with the trusted public key
+        env:
+          PACKAGE: ${{ steps.package.outputs.package }}
+          TAURI_SIGNING_PUBLIC_KEY: ${{ vars.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PUBLIC_KEY" || { echo "::error::TAURI_SIGNING_PUBLIC_KEY repository variable is not configured" >&2; exit 1; }
+          node scripts/verify-tauri-signature.mjs "$PACKAGE" "$PACKAGE.sig"
+      - name: Generate and verify Linux release manifest
+        if: needs.validate-source.outputs.mode == 'release'
+        env:
+          PACKAGE: ${{ steps.package.outputs.package }}
+          RELEASE_TAG: ${{ needs.validate-source.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.validate-source.outputs.commit }}
+          TAURI_SIGNING_PUBLIC_KEY: ${{ vars.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PUBLIC_KEY" || { echo "::error::TAURI_SIGNING_PUBLIC_KEY repository variable is not configured" >&2; exit 1; }
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(node scripts/check-version.mjs --print)" = "${RELEASE_TAG#v}"
+          rm -rf artifacts/linux-x86_64
+          mkdir -p artifacts/linux-x86_64
+          node scripts/linux-release-manifest.mjs generate "$PACKAGE" artifacts/linux-x86_64 "$RELEASE_TAG" "$RELEASE_COMMIT"
+          node scripts/linux-release-manifest.mjs verify artifacts/linux-x86_64/linux-release-manifest.json artifacts/linux-x86_64 "$RELEASE_TAG" "$RELEASE_COMMIT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: needs.validate-source.outputs.mode == 'preflight'
+        with:
+          name: racoon-typper-linux-preflight
+          path: |
+            ${{ steps.package.outputs.package }}
+            ${{ steps.package.outputs.package }}.sig
+            linux-binary.sha256
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: needs.validate-source.outputs.mode == 'release'
+        with:
+          name: racoon-typper-linux-release
+          path: |
+            artifacts/linux-x86_64/racoon-typper_*_amd64.AppImage
+            artifacts/linux-x86_64/racoon-typper_*_amd64.AppImage.sig
+            artifacts/linux-x86_64/linux-release-manifest.json
+            artifacts/linux-x86_64/SHA256SUMS
+            linux-binary.sha256
+          if-no-files-found: error

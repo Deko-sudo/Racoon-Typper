@@ -4,7 +4,7 @@
 //! one `IMMEDIATE` transaction owns immutable-intent validation, all existing
 //! completion effects, V008 commit, and the V006 terminal transition.
 
-use chrono::Utc;
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntent, CompletionIntentFingerprint, CompletionIntentLoadError, DailyGoalPolicy,
     DurableSessionState, FinalizationConflict, FinalizationLedgerState, FinalizationOutcome,
@@ -443,7 +443,8 @@ fn apply_completion_effects(
     );
     inject(failure_point, FailurePoint::AfterPersonalBestUpdate)?;
 
-    let date = payload.completed_at().format("%Y-%m-%d").to_string();
+    let date = racoon_core::clock::local_day(*payload.completed_at(), jiff::tz::TimeZone::system())
+        .to_string();
     let duration = i64::try_from(stats.duration_ms)
         .map_err(|_| DbError::Integrity("duration exceeds i64".into()))?;
     let characters = stats
@@ -466,13 +467,17 @@ fn apply_completion_effects(
     );
 
     if let Some(lesson_id) = payload.lesson_id() {
-        SqliteLessonRepository::new(connection).complete_lesson_at(
+        let passed = SqliteLessonRepository::new(connection).complete_lesson_at(
             lesson_id,
             stats.wpm,
             stats.accuracy,
             &completion_timestamp,
         )?;
-        daily.increment_lessons_completed(&date)?;
+        // Счётчик пройденных уроков растёт только когда попытка прошла гейт
+        // (accuracy ≥ 90% first-attempt И WPM ≥ 20), синхронно со статусом.
+        if passed {
+            daily.increment_lessons_completed(&date)?;
+        }
         #[cfg(feature = "crash-test-support")]
         crash_at(
             crash_checkpoint,
@@ -530,11 +535,12 @@ fn inject(configured: Option<FailurePoint>, current: FailurePoint) -> Result<(),
 }
 
 /// Uses elapsed minutes rather than truncating the configured minute target.
-/// The comparison preserves the established zero-target behavior (`0 >= 0`),
-/// retains negative finite targets if one is present in legacy data, and keeps
-/// fractional targets precise without overflowing a millisecond conversion.
+/// A zero or negative target means the goal is unset and is never reported as
+/// met — matching the live-completion path and the WPM/accuracy zero rules.
+/// Fractional targets stay precise without overflowing a millisecond
+/// conversion.
 fn time_goal_is_met(target_minutes: f64, total_time_ms: i64) -> bool {
-    (total_time_ms as f64 / 60_000.0) >= target_minutes
+    target_minutes > 0.0 && (total_time_ms as f64 / 60_000.0) >= target_minutes
 }
 
 fn update_daily_streak(connection: &Connection, today: &str) -> Result<(), DbError> {
@@ -664,14 +670,14 @@ fn load_finalization(
     let Some(state) = FinalizationLedgerState::from_storage_name(&state) else {
         return Ok(StoredFinalization::Corrupt);
     };
-    let claimed_at = match chrono::DateTime::parse_from_rfc3339(&claimed_at) {
-        Ok(value) if claimed_at.ends_with('Z') => value.with_timezone(&Utc),
+    let claimed_at = match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(&claimed_at) {
+        Ok(value) if claimed_at.ends_with('Z') => value,
         _ => return Ok(StoredFinalization::Corrupt),
     };
     let committed_at = match committed_at {
         None => None,
-        Some(value) => match chrono::DateTime::parse_from_rfc3339(&value) {
-            Ok(parsed) if value.ends_with('Z') => Some(parsed.with_timezone(&Utc)),
+        Some(value) => match jiff::fmt::temporal::DateTimeParser::new().parse_timestamp(&value) {
+            Ok(parsed) if value.ends_with('Z') => Some(parsed),
             _ => return Ok(StoredFinalization::Corrupt),
         },
     };
@@ -931,8 +937,8 @@ fn conflict(
     }
 }
 
-fn format_utc(value: chrono::DateTime<Utc>) -> String {
-    value.to_rfc3339_opts(chrono::SecondsFormat::Micros, true)
+fn format_utc(value: Timestamp) -> String {
+    value.strftime("%Y-%m-%dT%H:%M:%S.%6fZ").to_string()
 }
 fn invalid_contract() -> RecoveryPortFailure {
     RecoveryPortFailure::PermanentFailure(RecoveryPermanentFailure::InvalidContract)

@@ -6,7 +6,7 @@
 
 use std::{fmt, str::FromStr};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_core::ReplayFrame;
 use racoon_domain::{FinalStats, SessionId};
 use serde::{Deserialize, Serialize};
@@ -301,7 +301,7 @@ pub struct StartedSession {
     mode_type: String,
     mode_descriptor: Value,
     language: String,
-    started_at: DateTime<Utc>,
+    started_at: Timestamp,
 }
 
 #[derive(Deserialize)]
@@ -311,7 +311,7 @@ struct StoredStartedSession {
     mode_type: String,
     mode_descriptor: Value,
     language: String,
-    started_at: DateTime<Utc>,
+    started_at: Timestamp,
 }
 
 impl<'de> Deserialize<'de> for StartedSession {
@@ -337,7 +337,7 @@ impl StartedSession {
         mode_type: impl Into<String>,
         mode_descriptor: Value,
         language: impl Into<String>,
-        started_at: DateTime<Utc>,
+        started_at: Timestamp,
     ) -> Result<Self, StartedSessionError> {
         validate_sanitized_session_descriptor(&mode_descriptor)?;
 
@@ -366,7 +366,7 @@ impl StartedSession {
         &self.language
     }
 
-    pub const fn started_at(&self) -> &DateTime<Utc> {
+    pub const fn started_at(&self) -> &Timestamp {
         &self.started_at
     }
 }
@@ -496,6 +496,7 @@ fn is_safe_descriptor_string_key(key: &str) -> bool {
             | "sourceid"
             | "quoteid"
             | "lessonid"
+            | "moduleid"
             | "configversion"
             | "difficulty"
     )
@@ -514,12 +515,32 @@ impl fmt::Debug for StartedSession {
     }
 }
 
+// V007 fingerprints cover the exact JSON bytes. Match chrono's UTC AutoSi
+// precision even when the last significant group ends in zeroes.
+fn serialize_completion_time<S: serde::Serializer>(
+    at: &Timestamp,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    let nanos = at.subsec_nanosecond();
+    let precision = if nanos == 0 {
+        0
+    } else if nanos % 1_000_000 == 0 {
+        3
+    } else if nanos % 1_000 == 0 {
+        6
+    } else {
+        9
+    };
+    serializer.collect_str(&format_args!("{at:.precision$}"))
+}
+
 /// Immutable, versioned completion payload used by future finalization.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CompletionIntentPayload {
     session_id: SessionId,
-    completed_at: DateTime<Utc>,
+    #[serde(serialize_with = "serialize_completion_time")]
+    completed_at: Timestamp,
     final_stats: FinalStats,
     mode_type: String,
     mode_config: Value,
@@ -553,7 +574,7 @@ impl CompletionIntentPayload {
         &self.session_id
     }
 
-    pub const fn completed_at(&self) -> &DateTime<Utc> {
+    pub const fn completed_at(&self) -> &Timestamp {
         &self.completed_at
     }
 
@@ -1522,8 +1543,8 @@ pub struct FinalizationRecord {
     session_id: SessionId,
     fingerprint: CompletionIntentFingerprint,
     state: FinalizationLedgerState,
-    claimed_at: DateTime<Utc>,
-    committed_at: Option<DateTime<Utc>>,
+    claimed_at: Timestamp,
+    committed_at: Option<Timestamp>,
     quarantine_reason: Option<FinalizationQuarantineReason>,
 }
 
@@ -1532,8 +1553,8 @@ impl FinalizationRecord {
         session_id: SessionId,
         fingerprint: CompletionIntentFingerprint,
         state: FinalizationLedgerState,
-        claimed_at: DateTime<Utc>,
-        committed_at: Option<DateTime<Utc>>,
+        claimed_at: Timestamp,
+        committed_at: Option<Timestamp>,
         quarantine_reason: Option<FinalizationQuarantineReason>,
     ) -> Result<Self, FinalizationRecordError> {
         let valid_shape = match state {
@@ -1572,11 +1593,11 @@ impl FinalizationRecord {
         self.state
     }
 
-    pub const fn claimed_at(&self) -> DateTime<Utc> {
+    pub const fn claimed_at(&self) -> Timestamp {
         self.claimed_at
     }
 
-    pub const fn committed_at(&self) -> Option<DateTime<Utc>> {
+    pub const fn committed_at(&self) -> Option<Timestamp> {
         self.committed_at
     }
 
@@ -1981,8 +2002,8 @@ mod tests {
     use super::*;
     use racoon_domain::CharStatus;
 
-    fn timestamp(seconds: i64) -> DateTime<Utc> {
-        DateTime::from_timestamp(seconds, 0).expect("test timestamp should be valid")
+    fn timestamp(seconds: i64) -> Timestamp {
+        Timestamp::new(seconds, 0).expect("test timestamp should be valid")
     }
 
     fn completion(mode_config: Value) -> SessionCompletion {
@@ -3068,6 +3089,36 @@ mod tests {
                 )
             )
         );
+    }
+
+    #[test]
+    fn fractional_statistics_round_trip_without_changing_canonical_bytes() {
+        for wpm in [1.2345678901234567, 46.715328467153284, 0.8455124082255701] {
+            let mut result = completion(serde_json::json!({"language": "en"}));
+            result.final_stats.wpm = wpm;
+            let intent = CompletionIntent::from_completion(&result, policy()).expect("intent");
+            let restored = CompletionIntent::from_stored_payload(
+                intent.canonical_payload(),
+                intent.fingerprint(),
+            )
+            .expect("canonical floating-point statistics must remain readable");
+            assert_eq!(restored, intent);
+            assert_eq!(restored.payload().final_stats.wpm.to_bits(), wpm.to_bits());
+        }
+    }
+
+    #[test]
+    fn v007_legacy_precision_preserves_canonical_bytes_and_fingerprint() {
+        let original = intent(serde_json::json!({"language": "en"}));
+        for fraction in ["", ".120", ".123400", ".123456700"] {
+            let mut payload = serde_json::to_value(original.payload()).unwrap();
+            payload["completed_at"] = Value::String(format!("2026-07-16T12:00:00{fraction}Z"));
+            let (bytes, fingerprint) = canonical_stored_payload(payload);
+            let restored = CompletionIntent::from_stored_payload(&bytes, &fingerprint)
+                .unwrap_or_else(|err| panic!("legacy fraction {fraction}: {err:?}"));
+            assert_eq!(restored.canonical_payload(), bytes);
+            assert_eq!(restored.fingerprint(), &fingerprint);
+        }
     }
 
     #[test]

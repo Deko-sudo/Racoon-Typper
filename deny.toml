@@ -6,6 +6,9 @@ all-features = true
 
 [advisories]
 version = 2
+# Include deeply transitive soundness advisories (e.g. the GTK/GLib chain).
+unsound = "all"
+unmaintained = "all"
 
 [bans]
 multiple-versions = "warn"
@@ -20,7 +23,10 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "BSD-2-Clause",
   "BSD-3-Clause",
+  "BSL-1.0",
   "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
   "MIT",
   "MIT-0",
   "MPL-2.0",

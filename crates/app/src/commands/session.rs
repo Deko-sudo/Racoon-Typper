@@ -23,7 +23,7 @@ pub(crate) fn start_test(
     quote_id: Option<i64>,
     language: Option<String>,
 ) -> Result<TestSessionResponse, AppError> {
-    app_state.require_startup_recovery_ready()?;
+    let _readiness = app_state.require_startup_recovery_ready()?;
     let request = StartTestRequest {
         mode,
         text,
@@ -33,7 +33,7 @@ pub(crate) fn start_test(
         language,
     };
     let mut engine = state.lock()?;
-    let info = session_service::start_test(&mut engine, request)?;
+    let info = session_service::start_test(&mut engine, &app_state, request)?;
     Ok(TestSessionResponse::from_session_info(info))
 }
 
@@ -45,7 +45,7 @@ pub(crate) fn process_key(
     key: String,
     code: String,
 ) -> Result<EngineOutput, AppError> {
-    app_state.require_startup_recovery_ready()?;
+    let _readiness = app_state.require_startup_recovery_ready()?;
     validate_key_event(&key, &code)?;
     session_service::process_key(&engine_state, &app_state, session_id, key, code)
 }
@@ -56,8 +56,33 @@ pub(crate) fn abort_session(
     app_state: State<'_, AppState>,
     session_id: SessionId,
 ) -> Result<(), AppError> {
-    app_state.require_startup_recovery_ready()?;
-    session_service::abort_session(&state, session_id)
+    let _readiness = app_state.require_startup_recovery_ready()?;
+    session_service::abort_session(&state, &app_state, session_id)
+}
+
+/// Abandons whatever session is currently running, without needing its id.
+///
+/// This is used by the frontend on startup: a hot-reload (dev) or window
+/// reload restarts the renderer but the in-memory `CoreEngine` keeps the
+/// previous session, so a fresh `start_test` would be rejected with
+/// TEST_ALREADY_ACTIVE. `engine.abort()` only discards a Running session and
+/// never touches one that is awaiting/finalizing persistence, so calling this
+/// before starting is safe.
+#[tauri::command]
+pub(crate) fn abandon_active_session(
+    state: State<'_, Mutex<CoreEngine>>,
+    app_state: State<'_, AppState>,
+) -> Result<bool, AppError> {
+    let _readiness = app_state.require_startup_recovery_ready()?;
+    let mut engine = state.lock()?;
+    let session_id = engine.current_session_id().cloned();
+    let abandoned = engine.abort();
+    if abandoned {
+        if let Some(session_id) = session_id {
+            session_service::record_session_abandoned(&app_state, &session_id);
+        }
+    }
+    Ok(abandoned)
 }
 
 #[tauri::command]
@@ -66,7 +91,7 @@ pub(crate) fn start_custom_text_test(
     app_state: State<'_, AppState>,
     custom_text_id: i64,
 ) -> Result<TestSessionResponse, AppError> {
-    app_state.require_startup_recovery_ready()?;
+    let _readiness = app_state.require_startup_recovery_ready()?;
     let mut engine = engine_state.lock()?;
     let info = session_service::start_custom_text_test(&mut engine, &app_state, custom_text_id)?;
     Ok(TestSessionResponse::from_session_info(info))
@@ -79,7 +104,7 @@ pub(crate) fn start_lesson(
     lesson_id: String,
     language: String,
 ) -> Result<TestSessionResponse, AppError> {
-    app_state.require_startup_recovery_ready()?;
+    let _readiness = app_state.require_startup_recovery_ready()?;
     let mut engine = engine_state.lock()?;
     let info = session_service::start_lesson(&mut engine, &app_state, lesson_id, language)?;
     Ok(TestSessionResponse::lesson_from_session_info(info))

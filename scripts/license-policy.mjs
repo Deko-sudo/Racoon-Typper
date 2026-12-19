@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { rustInventory } from "./vendor-provenance.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(scriptDirectory, "..");
@@ -123,6 +124,18 @@ function assetProvenance(path) {
       notes: "Lesson text and structure are project content and are covered by the project license.",
     };
   }
+  if (relative.startsWith("resources/fonts/")) {
+    return {
+      asset_name: relative.split("/").at(-1),
+      owner: "DejaVu Fonts project; Bitstream, Inc. (original Vera glyphs)",
+      source: "DejaVu Fonts 2.37 (https://dejavu-fonts.github.io/)",
+      license: "DejaVu Font License (Bitstream Vera + public domain DejaVu changes)",
+      provenance_status: "third-party-font",
+      modified: false,
+      generation: null,
+      notes: "Bundled as local frontend font assets for the Canvas PNG result share card; full license text shipped in resources/fonts/DejaVu-LICENSE.",
+    };
+  }
   throw new Error(`No provenance rule for asset: ${relative}`);
 }
 
@@ -138,7 +151,10 @@ function generateAssetInventory() {
     checksum_sha256: sha256(path),
     ...assetProvenance(path),
   }));
-  if (entries.some((entry) => entry.license !== projectLicense)) {
+  const unlicensedThirdParty = entries.some(
+    (entry) => entry.license !== projectLicense && entry.provenance_status !== "third-party-font",
+  );
+  if (unlicensedThirdParty) {
     throw new Error("Every distributed project-owned asset must be Apache-2.0");
   }
   return {
@@ -157,7 +173,7 @@ function generateAssetProvenance(assets) {
   const lines = [
     "# Asset Provenance Inventory",
     "",
-    "This generated inventory covers project-owned resources and application icons distributed by Racoon Typper. Every listed asset is Apache-2.0. The machine-readable source, including SHA-256 checksums and all provenance fields, is `licenses/assets.json`.",
+    "This generated inventory covers project-owned resources and application icons distributed by Racoon Typper. Project-owned assets are Apache-2.0; embedded third-party fonts (resources/fonts/) retain their original license and are marked third-party-font. The machine-readable source, including SHA-256 checksums and all provenance fields, is `licenses/assets.json`.",
     "",
     "Word, course, and quote packs are project-owned generated content. They were generated specifically for Racoon Typper using GLM-5.2 and GPT-5.6 (Codex) during project development; no external repository, website, dataset, book, or application was used.",
     "",
@@ -218,18 +234,7 @@ function generateRustInventory() {
     maxBuffer: 128 * 1024 * 1024,
   });
   const metadata = JSON.parse(output);
-  const packages = metadata.packages
-    .filter((packageJson) => packageJson.source)
-    .map((packageJson) => ({
-      name: packageJson.name,
-      version: packageJson.version,
-      license: packageJson.license || "UNKNOWN",
-      source: packageJson.source,
-      repository: packageJson.repository || null,
-      authors: packageJson.authors || [],
-    }))
-    .sort((left, right) => `${left.name}@${left.version}`.localeCompare(`${right.name}@${right.version}`));
-  return packages;
+  return rustInventory(metadata, repositoryRoot, ["licenses/vendor-glib.json", "licenses/vendor-glib-macros.json", "licenses/vendor-gtk3-macros.json"].map(path => JSON.parse(read(path))));
 }
 
 function validateThirdPartyLicenses(packages, ecosystem) {
@@ -412,6 +417,7 @@ function generateSbom(dependencies) {
       purl: packageUrl(packageJson.name, packageJson.version, "rust"),
       licenses: [sbomLicense(packageJson.license)],
       externalReferences: packageJson.repository ? [{ type: "vcs", url: packageJson.repository }] : undefined,
+      properties: packageJson.vendor ? Object.entries(packageJson.vendor).map(([name, value]) => ({ name: `racoon:vendor:${name}`, value })) : undefined,
     });
   }
   for (const packageJson of dependencies.npm) {

@@ -8,6 +8,10 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+# Local UI audit transport only; disabled in ordinary desktop builds.
+browser-audit = ["tauri/test"]
+
 [dependencies]
 racoon-domain = { workspace = true }
 racoon-core = { workspace = true }
@@ -15,11 +19,15 @@ racoon-data = { workspace = true }
 racoon-resources = { workspace = true }
 racoon-application = { workspace = true }
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-clipboard-manager = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
-chrono = "0.4"
-rusqlite = { version = "0.31", features = ["bundled"] }
+jiff.workspace = true
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

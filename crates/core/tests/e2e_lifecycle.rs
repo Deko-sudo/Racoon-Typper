@@ -114,7 +114,7 @@ fn e2e_save_result_to_db() {
 
     let record = TestRecord {
         session_id: SessionId::from("e2e-save-result"),
-        created_at: chrono::Utc::now().to_rfc3339(),
+        created_at: racoon_core::clock::now_rfc3339(),
         mode_type: "time".to_string(),
         mode_config: serde_json::json!({"duration": 30}),
         language: "en".to_string(),
@@ -193,7 +193,7 @@ fn e2e_personal_best_update() {
     // Save first test
     let record = TestRecord {
         session_id: SessionId::from("e2e-pb-first"),
-        created_at: chrono::Utc::now().to_rfc3339(),
+        created_at: racoon_core::clock::now_rfc3339(),
         mode_type: "time".to_string(),
         mode_config: serde_json::json!({"duration": 30}),
         language: "en".to_string(),
@@ -224,7 +224,7 @@ fn e2e_personal_best_update() {
     // Save better test
     let record2 = TestRecord {
         session_id: SessionId::from("e2e-pb-second"),
-        created_at: chrono::Utc::now().to_rfc3339(),
+        created_at: racoon_core::clock::now_rfc3339(),
         mode_type: "time".to_string(),
         mode_config: serde_json::json!({"duration": 30}),
         language: "en".to_string(),

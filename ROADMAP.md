@@ -1,17 +1,39 @@
 # Racoon Typper — Modernization and Production Roadmap
 
-**Status:** Approved implementation specification — Phases 0, 1, and 2 are implemented; Phase 3A durable session identity, Phase 3B.1–3B.2 application/runtime-provider work, Phase 3B.3.1 recovery contracts, Phase 3B.3.1a, Phase 3B.3.2, Phase 3B.3.3, and Phase 3B.3.4 are accepted; Phase 3B.3.5 and Phase 3B.3.6 are accepted after independent re-review; Phase 3B.3 recovery architecture accepted and complete; Phase 3B.3.7 final acceptance complete; later milestones remain not started and require explicit approval  
-**Review date:** 2026-07-17  
+**Status:** The accepted foundation milestones are historical records. The current unreleased desktop candidate includes live durable completion, validated restore, feature stores, and reporting slices. Current remaining work is summarized below; new product/architecture phases still require explicit approval.
+**Review date:** 2026-12-12
 **Product:** Racoon Typper, a Rust/Tauri/Svelte desktop typing trainer  
 **License objective:** Apache-2.0-compatible distribution, with third-party components retaining their original licenses and required notices  
 **Document role:** Single source of truth for modernization, foundation hardening, release readiness, and subsequent product delivery
 
 > This document is a plan, not authorization to perform the work. Each phase requires explicit approval, must be completed and validated, and must be committed before the next phase begins.
 
+## Current candidate status — 2026-12-12
+
+The candidate is not a new published release. The working version for Linux review is 1.4.0. See [desktop release readiness](docs/release/desktop-readiness.md)
+for the integration scope and validation boundaries.
+
+| Work | Current implementation status | Remaining acceptance |
+|---|---|---|
+| Durable live completion and recovery | `DurableSessionCompletionStore` is wired into `SessionKernel::process_key`; intents, claims and finalization use the accepted protocol | Physical power-loss coverage is not claimed |
+| Stage S1 replay metadata | `GetTestReplayPage` validates offset/total/has_more; negative tests exist | Preserve the contract during later reporting migration |
+| Stage S2 reporting | Dashboard/progress/weekly/analytics use application ports; history/bests/replay/export adapters still call repositories | One compatible read-only migration at a time |
+| IPC Task R | Named responses, TS ModeConfig and registration/shape checks exist | Complete versioned request/config contracts; generic setting key/value remains |
+| Data lifecycle | Whole-file restore UI, private validation, snapshots/journal recovery and five completed-copy cleanup are implemented | Interrupted-record retention remains a documented policy/enforcement decision |
+| Desktop QA | Safe window/AXButton selection is integrated; PR Mac UI acceptance is required and guarded before actions | Physical RU/EN, DPI and real paste still need manual acceptance |
+| Release pipeline | Validated commit builds Linux/Windows/Mac Intel+ARM; RPM/native UI gates, DMG signatures, manifest and checksums are wired | Run a new immutable-tag RC after choosing the version/keys; no tagged run or release is claimed here |
+| G5 fresh dependency review | December CI reports nine advisory errors across seven locked crates; license validation itself passes | Resolve the separate [dependency blocker](docs/dependencies/advisory-review-2026-12.md); do not suppress the gate |
+| Repository docs | Current candidate facts are separated from dated baseline/legacy plans | Keep source/evidence references current at release approval |
+
+### Historical phase acceptance
+
+The following implementation notes describe the scope at each original acceptance,
+not missing work to repeat in the current candidate.
+
 ## Implementation status
 
-- **Phase 0 — Release Baseline:** approved and implemented in the current working tree; commit remains pending.
-- **Phase 1 — Apache-2.0 Migration:** approved and implemented in the current working tree; commit remains pending.
+- **Phase 0 — Release Baseline:** implemented and committed in the accepted foundation history.
+- **Phase 1 — Apache-2.0 Migration:** implemented and committed in the accepted foundation history.
 - **Phase 2 — Runtime foundation:** complete in the current working tree; its final validation evidence is recorded with the phase handoff.
 - **Phase 3A — Durable session identity:** complete in the current working tree; UUIDv7 identity, additive persistence migration, immutable lifecycle correlation, and regression coverage are implemented.
 - **Phase 3B.1:** application kernel and session ports complete in the current working tree.
@@ -22,14 +44,14 @@
 - **Phase 3B.3.4:** accepted after independent re-review.
 - **Phase 3B.3.5:** accepted after independent re-review.
 - **Phase 3B.3.6:** accepted after independent re-review.
-- **Phase 3B.3.7:** final acceptance complete; the durable recovery subsystem is accepted. Normal live-completion wiring through that protocol remains separately deferred. Later Phase 3B milestones remain not started and require separate approval.
+- **Phase 3B.3.7:** final acceptance complete; the durable recovery subsystem is accepted. Normal live-completion wiring is now implemented in the current candidate (`crates/app/src/session_service.rs`). Later Phase 3B milestones remain not started and require separate approval.
 
 Historical **Phase 0 — Release Baseline** remains limited to release topology,
 baseline/version tooling, support documentation, and outdated release-command
 corrections. Existing feature/resource work in the dirty tree remains separately
 identified in `BASELINE.md`.
 
-### Current execution stages — 2026-08-07
+### Execution stages — original scope 2026-08-07, status reconciled 2026-12-12
 
 This file remains the repository's canonical execution roadmap. The historical
 modernization phases above are preserved as accepted records. The following
@@ -42,7 +64,7 @@ historical phase:
    its resources, registry, settings compatibility, selector integration,
    documentation, tests, and provenance records. Preserve unrelated local work.
    The accepted durable recovery subsystem is not reopened; its normal
-   live-completion wiring remains deferred.
+   live-completion wiring has since been integrated in the candidate.
 
    **Stage S0 publication gate:** Only independently reviewed accepted work may
    enter the publication branch. Unrelated dirty-worktree changes remain outside
@@ -52,6 +74,7 @@ historical phase:
 2. **Stage S1 — small correctness fixes.** Do not begin before Stage S0 is
    published and reviewed. Start with replay-pagination metadata consistency
    (`offset`, `total`, and `has_more`) and its negative regression coverage.
+   **Implemented:** application reporting checks and negative tests now cover this scope.
 3. **Stage S2 — reporting architecture migration.** Migrate one read-only
    reporting vertical slice at a time from Tauri command adapters to the
    existing application reporting use cases and ports. Do not create a second
@@ -60,7 +83,7 @@ historical phase:
 No Stage S1 or Stage S2 implementation is authorized by this Stage S0
 publication work.
 
-## 1. Executive decision
+## 1. Executive decision — historical baseline assessment
 
 The project should remain a desktop-first modular monolith built with Rust, Tauri, Svelte, and SQLite. A technology rewrite, microservice split, ORM adoption, or asynchronous back-end rewrite is not justified by the current product or evidence. The largest risks are boundaries and operational discipline, not the choice of core technologies.
 
@@ -133,7 +156,7 @@ Complexity estimates are relative implementation size, not calendar promises:
 - **L:** cross-layer change, migration or packaging matrix, multiple validation environments;
 - **XL:** substantial new capability or external security/operations surface.
 
-## 3. Current-state inventory and evidence baseline
+## 3. Historical inventory and evidence baseline (July 2026)
 
 ### 3.1 Technology baseline
 
@@ -917,11 +940,13 @@ Each feature has its own release decision. Completing Phase 8 does not automatic
 #### Candidates
 
 - WASM extension model with explicit capabilities and resource quotas;
-- LAN multiplayer with an explicit privacy/network consent model;
-- cloud sync with conflict resolution, encryption, account/recovery, and a data-processing policy;
 - mobile companion with a separately supported product boundary;
 - adaptive/ML models with local-only data and measurable benefit;
 - voice narration and eye-tracking integrations with platform permissions and accessibility review.
+
+Networked multiplayer, cloud sync, accounts, telemetry, in-app updater and URL
+import are excluded by the owner's strict-offline decision, rather than queued
+for a later phase. Distribution tooling may use the network; the app may not.
 
 #### Native plugin decision
 
