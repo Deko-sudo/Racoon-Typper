@@ -66,6 +66,7 @@ func press(_ name: String) throws {
     try require(AXUIElementPerformAction(target, kAXPressAction as CFString) == .success,
                 "AX press failed: \(name)")
 }
+let probeText = ProcessInfo.processInfo.environment["MACOS_PROBE_LANGUAGE"] == "ru" ? "фыва" : "asdf"
 func typeTest() throws {
     phase("focus typing target")
     let input = try waitFor("Type the displayed text", role: kAXTextAreaRole)
@@ -73,7 +74,7 @@ func typeTest() throws {
                 "Cannot bring application to foreground")
     try require(AXUIElementSetAttributeValue(input, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success,
                 "Cannot focus native typing target")
-    for unit in "asdf".utf16 {
+    for unit in probeText.utf16 {
         guard let down = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true),
               let up = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false) else {
             throw ProbeError(description: "Cannot create CGEvent")
@@ -124,7 +125,7 @@ do {
     try press("Restart"); _ = try waitFor("Type the displayed text")
     try press("Abort"); _ = try waitFor("Start")
     phase("completed; recording result")
-    let result: [String: Any] = ["status": "passed", "input": "OS CGEvent Unicode asdf, twice",
+    let result: [String: Any] = ["status": "passed", "input": "OS CGEvent Unicode \(probeText), twice",
         "abort": "returned to custom text list", "png_file": file.lastPathComponent,
         "clipboard_image_dimensions": [bitmap.pixelsWide, bitmap.pixelsHigh],
         "hardware_layout_dpi_paste_verified": false]

@@ -123,7 +123,7 @@ jobs:
 
   linux-candidate:
     # This Win64 packaging PR must not produce Linux packages.
-    if: ${{ !(github.head_ref == 'ci/win64-1.4.1' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !((github.head_ref == 'ci/win64-1.4.1' || github.head_ref == 'ci/apple-1.4.2') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

@@ -1,6 +1,6 @@
 # Maintainer: Racoon Typper Contributors
 pkgname=racoon-typper
-pkgver=1.4.1
+pkgver=1.4.2
 pkgrel=1
 pkgdesc="Local desktop touch-typing trainer for Linux"
 arch=('x86_64')
@@ -9,8 +9,8 @@ license=('Apache-2.0')
 depends=('webkit2gtk-4.1')
 makedepends=('rust' 'npm' 'base-devel')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/Deko-sudo/Racoon-Typper/archive/v$pkgver.tar.gz")
-# Pin the immutable v1.4.1 archive after tag creation. Fail closed until then.
-sha256sums=('PENDING_VERIFIED_V1_4_1_ARCHIVE_SHA256')
+# Pin the immutable v1.4.2 archive after tag creation. Fail closed until then.
+sha256sums=('PENDING_VERIFIED_V1_4_2_ARCHIVE_SHA256')
 
 build() {
     cd "$srcdir/Racoon-Typper-$pkgver"
