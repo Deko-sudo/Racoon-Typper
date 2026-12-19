@@ -8,6 +8,7 @@
 pub mod adaptive;
 pub mod analytics;
 pub mod burst;
+pub mod clock;
 pub mod consistency;
 pub mod engine;
 pub mod finger_map;

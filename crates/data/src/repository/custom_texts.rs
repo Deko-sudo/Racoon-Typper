@@ -127,7 +127,7 @@ impl<'a> CustomTextRepository for SqliteCustomTextRepository<'a> {
     fn save_with_language(&self, name: &str, text: &str, language: &str) -> Result<i64, DbError> {
         validate_text(name, text).map_err(DbError::Validation)?;
 
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = racoon_core::clock::now_rfc3339();
         self.conn
             .execute(
                 "INSERT INTO custom_texts (name, text, language, created_at, use_count)
@@ -192,7 +192,7 @@ impl<'a> CustomTextRepository for SqliteCustomTextRepository<'a> {
     }
 
     fn increment_use(&self, id: i64) -> Result<(), DbError> {
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = racoon_core::clock::now_rfc3339();
         self.conn
             .execute(
                 "UPDATE custom_texts SET use_count = use_count + 1, last_used_at = ?1 WHERE id = ?2",

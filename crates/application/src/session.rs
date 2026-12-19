@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_core::ReplayFrame;
 use racoon_domain::{FinalStats, SessionId, TestId};
 
@@ -45,7 +45,7 @@ impl fmt::Debug for SessionStartRequest {
 #[derive(Clone)]
 pub struct SessionCompletion {
     pub session_id: SessionId,
-    pub completed_at: DateTime<Utc>,
+    pub completed_at: Timestamp,
     pub final_stats: FinalStats,
     pub mode_type: String,
     pub mode_config: serde_json::Value,
@@ -104,7 +104,7 @@ mod tests {
         let secret = "typed-secret-content";
         let completion = SessionCompletion {
             session_id: SessionId::from("018f0c2e-7b8d-7abc-8def-0123456789ab"),
-            completed_at: DateTime::from_timestamp(1_752_969_600, 0).unwrap(),
+            completed_at: Timestamp::new(1_752_969_600, 0).unwrap(),
             final_stats: FinalStats {
                 wpm: 60.0,
                 raw_wpm: 60.0,

@@ -290,11 +290,11 @@ fn rotate_backups_keeps_latest_n() {
     std::fs::create_dir_all(&dir).expect("create rotation dir");
     // Create 7 timestamped snapshots in chronological order. Names are
     // lexicographically sortable, matching rotate_backups' assumption.
-    let base = chrono::DateTime::parse_from_rfc3339("2026-08-01T00:00:00Z")
-        .unwrap()
-        .with_timezone(&chrono::Utc);
+    let base = jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-08-01T00:00:00Z")
+        .unwrap();
     for i in 0..7 {
-        let ts = base + chrono::Duration::seconds(i);
+        let ts = base + jiff::SignedDuration::from_secs(i);
         let name = premigration_backup_filename("data", ts);
         std::fs::write(dir.join(name), b"snapshot").expect("write snapshot");
     }
@@ -366,7 +366,7 @@ fn create_pre_migration_backup_then_upgrade_preserves_history() {
     }
 
     // Take the pre-migration backup.
-    let ts = chrono::Utc::now();
+    let ts = jiff::Timestamp::now();
     let backup_path = create_pre_migration_backup(&live, &data_dir, "data", ts, DEFAULT_KEEP)
         .expect("pre-migration backup");
     assert!(backup_path.is_file(), "backup file must exist");
@@ -407,4 +407,64 @@ fn backup_rotation_dir_under_data_dir() {
     // Light guard that the documented location contract holds.
     let dir = backup_rotation_dir(std::path::Path::new("/var/lib/racoon-typper"));
     assert_eq!(dir, std::path::Path::new("/var/lib/racoon-typper/backups"));
+}
+
+#[test]
+fn backup_rejects_the_live_database_as_its_destination() {
+    let root = temp_dir("backup-self");
+    std::fs::create_dir(&root).unwrap();
+    let live = root.join("live.db");
+    let db = Database::open(&live).unwrap();
+    let original = std::fs::read(&live).unwrap();
+    let result = backup_to_path(&db, &live);
+    let unchanged = std::fs::read(&live).unwrap() == original;
+    drop(db);
+    std::fs::remove_dir_all(root).unwrap();
+    assert!(
+        result.is_err(),
+        "backing up onto an open source must be refused"
+    );
+    assert!(unchanged, "rejected backup changed the main file");
+}
+
+#[test]
+fn failed_backup_publication_cleans_its_temporary_snapshot() {
+    let root = temp_dir("backup-cleanup");
+    std::fs::create_dir(&root).unwrap();
+    let dest = root.join("destination.db");
+    std::fs::create_dir(&dest).unwrap();
+    let db = Database::open_in_memory().unwrap();
+    let result = backup_to_path(&db, &dest);
+    let entries = std::fs::read_dir(&root).unwrap().count();
+    std::fs::remove_dir_all(root).unwrap();
+    assert!(result.is_err());
+    assert_eq!(entries, 1, "failed backup left a private snapshot on disk");
+}
+
+#[cfg(unix)]
+#[test]
+fn backup_does_not_follow_a_preexisting_predictable_temporary_symlink() {
+    let root = temp_dir("backup-temp-alias");
+    std::fs::create_dir(&root).unwrap();
+    let victim = root.join("victim.db");
+    let conn = rusqlite::Connection::open(&victim).unwrap();
+    conn.execute("CREATE TABLE retained(id INTEGER)", [])
+        .unwrap();
+    drop(conn);
+    let original = std::fs::read(&victim).unwrap();
+    let dest = root.join("export.db");
+    let old_temp = root.join(format!("export.db.tmp-{}", std::process::id()));
+    std::os::unix::fs::symlink(&victim, &old_temp).unwrap();
+    backup_to_path(&Database::open_in_memory().unwrap(), &dest).unwrap();
+    let unchanged = std::fs::read(&victim).unwrap() == original;
+    let ordinary_file = !std::fs::symlink_metadata(&dest)
+        .unwrap()
+        .file_type()
+        .is_symlink();
+    std::fs::remove_dir_all(root).unwrap();
+    assert!(
+        unchanged,
+        "backup followed a temporary symlink and overwrote another database"
+    );
+    assert!(ordinary_file, "published backup must be a regular file");
 }

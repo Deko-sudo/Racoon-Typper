@@ -2,7 +2,7 @@
 //! Синхронная архитектура: process_key() → EngineOutput.
 //! CoreEngine не знает конкретный режим — работает через dyn TestMode.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_domain::{
     CharStatus, EngineOutput, FinalStats, KeyResult, SessionId, SessionState, VisiblePos,
 };
@@ -27,7 +27,7 @@ pub struct CoreEngine {
     replay_frames: Vec<ReplayFrame>,
     replay_start_timestamp_ms: Option<u64>,
     completed_stats: Option<FinalStats>,
-    completed_at: Option<DateTime<Utc>>,
+    completed_at: Option<Timestamp>,
 }
 
 /// One authoritative input frame captured during a typing session.
@@ -182,8 +182,10 @@ impl CoreEngine {
         let action = KeyClassifier::classify(&key_event.key, &key_event.code);
         let previous_caret_pos = session.buffer.current_position;
 
-        // Делегируем обработку режиму
+        // A deadline is evaluated before mutating the buffer. A key delivered
+        // after expiry must not add a character or erase already scored input.
         let typing_result = match action {
+            _ if session.mode.is_complete(&session.buffer) => TypingResult::TestEnded,
             KeyAction::Print(ch) => {
                 let mode_result =
                     session
@@ -275,7 +277,9 @@ impl CoreEngine {
 
         // Финализация
         let test_complete: Option<FinalStats> = if is_complete {
-            let duration = session.buffer.elapsed_ms();
+            let duration = session
+                .mode
+                .completion_duration_ms(session.buffer.elapsed_ms());
             Some(self.stats.finalize(&session.buffer, duration))
         } else {
             None
@@ -348,7 +352,7 @@ impl CoreEngine {
     /// the authoritative completion transition. It is retained through retry
     /// so a failed persistence attempt cannot move a completed record into a
     /// different UTC day.
-    pub fn set_completion_timestamp(&mut self, completed_at: DateTime<Utc>) -> bool {
+    pub fn set_completion_timestamp(&mut self, completed_at: Timestamp) -> bool {
         if self.session_state != SessionState::AwaitingPersistence
             || self.completed_stats.is_none()
             || self.completed_at.is_some()
@@ -362,7 +366,7 @@ impl CoreEngine {
     /// Wall-clock metadata captured once at the authoritative completion
     /// transition. It is retained through retry so a failed persistence attempt
     /// cannot move a completed record into a different UTC day.
-    pub fn completion_timestamp(&self) -> Option<DateTime<Utc>> {
+    pub fn completion_timestamp(&self) -> Option<Timestamp> {
         self.completed_at
     }
 
@@ -515,6 +519,85 @@ mod tests {
     }
 
     #[test]
+    fn audit_expired_time_mode_does_not_accept_another_print() {
+        let mut engine = CoreEngine::new();
+        engine
+            .start_test_mode(
+                "deadline-print".to_string(),
+                Box::new(TimeMode::new("abc".to_string(), "en".to_string(), 1)),
+            )
+            .expect("start");
+        engine.process_key(&make_key("a", "KeyA"));
+        engine.session.as_mut().expect("session").buffer.start_time =
+            Some(std::time::Instant::now() - std::time::Duration::from_secs(2));
+
+        let output = engine.process_key(&make_key("b", "KeyB"));
+        assert_eq!(output.key_result, KeyResult::TestEnded);
+        assert_eq!(output.caret_pos, 1);
+        assert_eq!(output.test_complete.expect("completion").correct_chars, 1);
+        assert_eq!(engine.replay_frames().len(), 1);
+    }
+
+    #[test]
+    fn audit_expired_time_mode_does_not_apply_backspace() {
+        let mut engine = CoreEngine::new();
+        engine
+            .start_test_mode(
+                "deadline-backspace".to_string(),
+                Box::new(TimeMode::new("abc".to_string(), "en".to_string(), 1)),
+            )
+            .expect("start");
+        engine.process_key(&make_key("a", "KeyA"));
+        engine.session.as_mut().expect("session").buffer.start_time =
+            Some(std::time::Instant::now() - std::time::Duration::from_secs(2));
+
+        let output = engine.process_key(&make_key("Backspace", "Backspace"));
+        assert_eq!(output.key_result, KeyResult::TestEnded);
+        assert_eq!(output.caret_pos, 1);
+        assert_eq!(output.test_complete.expect("completion").correct_chars, 1);
+        assert_eq!(engine.replay_frames().len(), 1);
+    }
+
+    #[test]
+    fn audit_delayed_time_tick_uses_the_configured_scoring_window() {
+        let mut engine = CoreEngine::new();
+        engine
+            .start_test_mode(
+                "delayed-tick".to_string(),
+                Box::new(TimeMode::new("abc".to_string(), "en".to_string(), 30)),
+            )
+            .expect("start");
+        engine.process_key(&make_key("a", "KeyA"));
+        engine.session.as_mut().expect("session").buffer.start_time =
+            Some(std::time::Instant::now() - std::time::Duration::from_secs(45));
+
+        let output = engine.process_key(&make_key("", ""));
+        let stats = output.test_complete.expect("completion");
+        assert_eq!(stats.duration_ms, 30_000);
+        assert!((stats.wpm - 0.4).abs() < 0.001);
+        assert_eq!(stats.correct_chars, 1);
+    }
+
+    #[test]
+    fn audit_early_time_text_completion_retains_actual_duration() {
+        let mut engine = CoreEngine::new();
+        engine
+            .start_test_mode(
+                "early-completion".to_string(),
+                Box::new(TimeMode::new("ab".to_string(), "en".to_string(), 30)),
+            )
+            .expect("start");
+        engine.process_key(&make_key("a", "KeyA"));
+        engine.session.as_mut().expect("session").buffer.start_time =
+            Some(std::time::Instant::now() - std::time::Duration::from_secs(5));
+
+        let output = engine.process_key(&make_key("b", "KeyB"));
+        let stats = output.test_complete.expect("completion");
+        assert!((5000..6000).contains(&stats.duration_ms));
+        assert_eq!(stats.correct_chars, 2);
+    }
+
+    #[test]
     fn start_test_with_time_mode() {
         let mut engine = CoreEngine::new();
         let mode = Box::new(TimeMode::new("hello".to_string(), "en".to_string(), 30));
@@ -625,9 +708,9 @@ mod tests {
 
         let first = engine.process_key(&make_key("a", "KeyA"));
         let first_stats = first.test_complete.expect("completion expected");
-        let expected_timestamp = DateTime::parse_from_rfc3339("2026-07-13T00:00:00Z")
-            .expect("fixed timestamp should parse")
-            .with_timezone(&Utc);
+        let expected_timestamp = jiff::fmt::temporal::DateTimeParser::new()
+            .parse_timestamp("2026-07-13T00:00:00Z")
+            .expect("fixed timestamp should parse");
         assert!(engine.set_completion_timestamp(expected_timestamp));
         let completion_timestamp = engine
             .completion_timestamp()

@@ -4,7 +4,6 @@
 //! schema, header interpretation, recovery policy, and fingerprint validation
 //! remain in `racoon-application`.
 
-use chrono::SecondsFormat;
 use racoon_application::recovery::CompletionIntentConflict;
 use racoon_application::{
     classify_finalization_claim, validate_durable_state_transition,
@@ -455,7 +454,8 @@ fn validated_start(session: &StartedSession) -> Result<ValidatedStart, RecoveryP
         language: session.language().to_string(),
         started_at: session
             .started_at()
-            .to_rfc3339_opts(SecondsFormat::Micros, true),
+            .strftime("%Y-%m-%dT%H:%M:%S.%6fZ")
+            .to_string(),
     })
 }
 
@@ -912,7 +912,8 @@ fn port_failure(error: DbError) -> RecoveryPortFailure {
         | DbError::Write(_)
         | DbError::Transaction(_)
         | DbError::Backup(_)
-        | DbError::Restore(_) => {
+        | DbError::Restore(_)
+        | DbError::RestoreBlocked => {
             RecoveryPortFailure::PermanentFailure(RecoveryPermanentFailure::IntegrityFailure)
         }
         DbError::LockPoisoned => RecoveryPortFailure::RetryableFailure,

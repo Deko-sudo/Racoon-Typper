@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntent, CompletionPolicySnapshot, DurableSessionState, FinalizationClaimOutcome,
     FinalizationLedger, FinalizationLedgerClaimOutcome, FinalizationLedgerState,
@@ -49,10 +49,10 @@ fn remove_database(path: &std::path::Path) {
     let _ = std::fs::remove_file(path.with_extension("db-shm"));
 }
 
-fn timestamp() -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339("2026-07-16T12:00:00Z")
+fn timestamp() -> Timestamp {
+    jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-07-16T12:00:00Z")
         .expect("fixture timestamp")
-        .with_timezone(&Utc)
 }
 
 fn session_id(value: &str) -> SessionId {
@@ -131,7 +131,7 @@ fn prepare_pending(database: &Database, id: SessionId) -> CompletionIntent {
 struct FixedClock;
 
 impl SessionWallClock for FixedClock {
-    fn utc_now(&self) -> DateTime<Utc> {
+    fn utc_now(&self) -> Timestamp {
         timestamp()
     }
 }

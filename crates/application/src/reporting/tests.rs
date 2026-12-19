@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
 use racoon_domain::SessionId;
 
 use super::*;
@@ -15,7 +15,7 @@ fn session_id(value: &str) -> SessionId {
     SessionId::from(value)
 }
 
-fn timestamp(value: &str) -> DateTime<Utc> {
+fn timestamp(value: &str) -> Timestamp {
     value.parse().expect("valid fixed timestamp")
 }
 
@@ -27,7 +27,7 @@ fn language() -> ReportingLanguage {
     ReportingLanguage::parse("en").expect("fixture language")
 }
 
-fn history_item(session_id: SessionId, completed_at: DateTime<Utc>) -> HistoryItem {
+fn history_item(session_id: SessionId, completed_at: Timestamp) -> HistoryItem {
     HistoryItem::new(
         session_id,
         completed_at,
@@ -102,10 +102,10 @@ fn personal_best(updated_at: &str) -> PersonalBestEntry {
     .expect("valid personal best")
 }
 
-struct FixedClock(DateTime<Utc>);
+struct FixedClock(Timestamp);
 
 impl SessionWallClock for FixedClock {
-    fn utc_now(&self) -> DateTime<Utc> {
+    fn utc_now(&self) -> Timestamp {
         self.0
     }
 }
@@ -258,7 +258,7 @@ fn reporting_ranges_reject_inversion_and_next_day_overflow() {
         Err(ReportingError::InvalidDateRange)
     );
     assert_eq!(
-        ReportingDay(NaiveDate::MAX).next_day(),
+        ReportingDay(jiff::civil::Date::MAX).next_day(),
         Err(ReportingError::DateArithmeticOverflow)
     );
     assert_eq!(
@@ -714,7 +714,7 @@ fn personal_bests_allow_empty_results_and_reject_unstable_dimension_ordering() {
 #[test]
 fn analytics_use_complete_maintained_aggregates_and_a_bounded_recent_consistency_window() {
     let port = FakeAnalyticsPort {
-        achievement: Ok(AchievementInputs::new(100_001, 120.0, 99.0, 512, 0).unwrap()),
+        achievement: Ok(AchievementInputs::new(100_001, 120.0, 99.0, 120.0, 512, 0).unwrap()),
         insight: Ok(InsightInputs::new(
             vec![daily(day(2026, 7, 16), 1, 60.0, 98.0)],
             vec![60.0],
@@ -745,7 +745,7 @@ fn analytics_use_complete_maintained_aggregates_and_a_bounded_recent_consistency
 #[test]
 fn analytics_rejects_corrupt_complete_aggregate_inputs() {
     let port = FakeAnalyticsPort {
-        achievement: AchievementInputs::new(1, f64::NAN, 90.0, 0, 0),
+        achievement: AchievementInputs::new(1, f64::NAN, 90.0, 0.0, 0, 0),
         insight: Ok(InsightInputs::new(vec![], vec![])),
         achievement_queries: RefCell::new(vec![]),
         insight_queries: RefCell::new(vec![]),
@@ -760,7 +760,7 @@ fn analytics_rejects_corrupt_complete_aggregate_inputs() {
 #[test]
 fn analytics_empty_inputs_keep_existing_empty_data_semantics() {
     let port = FakeAnalyticsPort {
-        achievement: Ok(AchievementInputs::new(0, 0.0, 0.0, 0, 0).unwrap()),
+        achievement: Ok(AchievementInputs::new(0, 0.0, 0.0, 0.0, 0, 0).unwrap()),
         insight: Ok(InsightInputs::new(vec![], vec![])),
         achievement_queries: RefCell::new(vec![]),
         insight_queries: RefCell::new(vec![]),

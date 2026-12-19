@@ -17,52 +17,76 @@ env:
 
 jobs:
   validate-tag:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      commit: ${{ steps.tag.outputs.commit }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
       - id: tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
-          tag='${{ inputs.tag }}'
+          tag="$RELEASE_TAG"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$ ]]
           git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null
-          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+          test "$commit" = "$(git rev-parse HEAD)"
+          printf 'tag=%s\ncommit=%s\n' "$tag" "$commit" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
       - name: Verify tag matches project version
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
-          expected='${{ inputs.tag }}'
-          expected="${expected#v}"
+          expected="${RELEASE_TAG#v}"
           actual="$(node scripts/check-version.mjs --print)"
           test "$actual" = "$expected"
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: ""
+      - name: Require strict dependency acceptance before building tagged artifacts
+        run: |
+          cargo install cargo-deny --locked --version 0.20.2
+          cargo deny --locked check licenses
+          cargo deny --locked check advisories -D unmaintained -D unsound
+          npm ci --prefix frontend
+          npm run license:check --prefix frontend
+          node scripts/check-vendored-glib-advisories.mjs
+          node --test scripts/release-workflow.test.mjs scripts/release-assets.test.mjs
 
   build-linux:
     needs: validate-tag
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: "" # workspace Clippy remains -D warnings; do not promote upstream warnings
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev file squashfs-tools rpm
       - name: Install frontend dependencies
         run: npm ci --prefix frontend
       - name: Build Tauri app
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: npm run tauri:build:ci --prefix frontend
       - name: Package tarball
         shell: bash
@@ -79,24 +103,80 @@ jobs:
 
   validate-flatpak-manifest:
     needs: validate-tag
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
       - run: node scripts/validate-flatpak-manifest.mjs
 
-  build-windows:
+  build-macos:
     needs: validate-tag
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_JOBS: 2
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: ""
+          target: ${{ matrix.target }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - run: npm ci --prefix frontend
+      - name: Build app and DMG from the validated commit
+        run: npm run tauri:build:ci --prefix frontend -- --target ${{ matrix.target }}
+      - name: Verify safe Restart target before native UI actions
+        run: |
+          dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -name '*.dmg' -print -quit)
+          test -n "$dmg"
+          python3 scripts/macos-restart-regression.py --current scripts/macos-ui-probe.swift --dmg "$dmg" --evidence candidate-evidence/macos-selection
+      - name: Verify native typing, repeat, abort, PNG and clipboard
+        run: |
+          dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -name '*.dmg' -print -quit)
+          bash scripts/macos-dmg-smoke.sh "$dmg" --ui-probe
+          mkdir -p release-evidence
+          cp candidate-evidence/macos-ui/runtime-smoke.json release-evidence/macos-${{ matrix.target }}-runtime.json
+          cp candidate-evidence/macos-ui/native-ui.json release-evidence/macos-${{ matrix.target }}-ui.json
+          cp candidate-evidence/macos-selection/current-selection.json release-evidence/macos-${{ matrix.target }}-selection.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: racoon-typper-macos-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            release-evidence/*
+          if-no-files-found: error
+
+  build-windows:
+    needs: validate-tag
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.validate-tag.outputs.commit }}
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: 1.96.0
+          rustflags: "" # workspace Clippy remains -D warnings; do not promote upstream warnings
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
@@ -112,11 +192,11 @@ jobs:
 
   windows-installer-smoke:
     needs: [validate-tag, build-windows]
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: racoon-typper-windows
@@ -126,15 +206,23 @@ jobs:
         run: |
           $installer = Get-ChildItem -Path artifacts -Filter '*.exe' -Recurse | Select-Object -First 1 -ExpandProperty FullName
           if (-not $installer) { throw 'NSIS installer artifact was not found' }
-          ./scripts/windows-nsis-smoke.ps1 -Installer $installer
+          ./scripts/windows-nsis-smoke.ps1 -Installer $installer -Evidence candidate-evidence/windows-ui -UiProbe
+          New-Item -ItemType Directory -Force release-evidence | Out-Null
+          Copy-Item candidate-evidence/windows-ui/runtime-smoke.json release-evidence/windows-runtime.json
+          Copy-Item candidate-evidence/windows-ui/native-ui.json release-evidence/windows-ui.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-release-smoke
+          path: release-evidence/*
+          if-no-files-found: error
 
   linux-package-smoke:
     needs: [validate-tag, build-linux]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: racoon-typper-linux
@@ -147,13 +235,37 @@ jobs:
           test -n "$package"
           bash scripts/linux-package-smoke.sh "$package"
 
-  appimage-smoke:
+  rpm-package-smoke:
     needs: [validate-tag, build-linux]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: racoon-typper-linux
+          path: artifacts
+      - name: Install RPM in Fedora and verify restart retention
+        run: |
+          package=$(find artifacts -type f -name '*.rpm' -print -quit)
+          test -n "$package"
+          bash scripts/rpm-package-smoke.sh "$package"
+          mkdir -p release-evidence
+          cp candidate-evidence/rpm-runtime/runtime-smoke.json release-evidence/rpm-runtime.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rpm-release-smoke
+          path: release-evidence/*
+          if-no-files-found: error
+
+  appimage-smoke:
+    needs: [validate-tag, build-linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ needs.validate-tag.outputs.commit }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: racoon-typper-linux
@@ -167,15 +279,18 @@ jobs:
           bash scripts/appimage-smoke.sh "$appimage"
 
   publish-draft:
-    needs: [validate-tag, build-linux, build-windows, linux-package-smoke, appimage-smoke, windows-installer-smoke, validate-flatpak-manifest]
-    runs-on: ubuntu-latest
+    needs: [validate-tag, build-linux, build-windows, build-macos, linux-package-smoke, rpm-package-smoke, appimage-smoke, windows-installer-smoke, validate-flatpak-manifest]
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: ${{ needs.validate-tag.outputs.tag }}
+          ref: ${{ needs.validate-tag.outputs.commit }}
           fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           path: artifacts
@@ -191,22 +306,6 @@ jobs:
           mkdir -p artifacts/release-evidence
           cp licenses/sbom.cdx.json artifacts/release-evidence/racoon-typper.sbom.cdx.json
           cp licenses/PROVENANCE_ATTESTATION.md artifacts/release-evidence/PROVENANCE_ATTESTATION.md
-          node - <<'NODE' > artifacts/release-evidence/release-manifest.json
-          const fs = require('node:fs');
-          const sbom = JSON.parse(fs.readFileSync('licenses/sbom.cdx.json', 'utf8'));
-          const tag = process.env.RELEASE_TAG;
-          if (sbom.metadata?.component?.version !== tag.slice(1)) {
-            throw new Error('SBOM component version does not match release tag');
-          }
-          process.stdout.write(`${JSON.stringify({
-            schema: 1,
-            tag,
-            commit: process.env.RELEASE_COMMIT,
-            sbom: 'racoon-typper.sbom.cdx.json',
-            provenance: 'PROVENANCE_ATTESTATION.md',
-            reproducibility: 'Native builds are rebuilt from tagged source on GitHub-hosted runners; byte-for-byte reproducibility is not claimed.',
-          }, null, 2)}\n`);
-          NODE
       - name: Generate torrent for the Linux tarball
         # Produces a single .torrent for the main Linux tarball. It carries a
         # webseed pointing at the public release-asset URL, so a BitTorrent
@@ -232,7 +331,7 @@ jobs:
             --outfile "artifacts/${TARBALL}.torrent" \
             --comment "Racoon Typper ${RELEASE_TAG} — Linux x86_64 tarball" \
             --webseed "$WEBSEED"
-      - name: Sign updater artifacts and generate latest.json
+      - name: Sign release installers
         shell: bash
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -240,81 +339,24 @@ jobs:
         run: |
           set -euo pipefail
           cd artifacts
-          # Sign the AppImage (Linux) and NSIS installer (Windows) for the
-          # updater. The updater verifies these signatures before installing.
+          # Sign AppImage, NSIS and both DMGs with detached signatures for the
+          # release assets. Manual verification requires a trusted public key
+          # distributed separately by the maintainer.
           # Artifacts are extracted into per-job subdirectories, so search the
           # whole tree rather than relying on a flat glob.
           while IFS= read -r -d '' f; do
-            npx --yes @tauri-apps/cli signer sign \
+            npx --yes @tauri-apps/cli@2.11.3 signer sign \
               --private-key "$TAURI_SIGNING_PRIVATE_KEY" \
               --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" \
               "$f"
-          done < <(find . -type f \( -name '*.AppImage' -o -name '*.exe' \) -print0)
-      - name: Generate latest.json for the updater
-        shell: bash
+          done < <(find . -type f \( -name '*.AppImage' -o -name '*.exe' -o -name '*.dmg' \) -print0)
+      - name: Generate the exact release inventory and checksums
         env:
           RELEASE_TAG: ${{ needs.validate-tag.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.validate-tag.outputs.commit }}
         run: |
-          set -euo pipefail
-          cd artifacts
-          # The updater endpoint serves latest.json. It lists the signed
-          # installers per platform; the updater picks the matching one.
-          # Files live in per-job subdirectories, so find them recursively.
-          node -e '
-            const tag = process.env.RELEASE_TAG;
-            const base = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${tag}`;
-            const fs = require("fs");
-            const path = require("path");
-            const version = tag.replace("v", "");
-            function findFile(name) {
-              const hits = [];
-              function walk(dir) {
-                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                  const full = path.join(dir, entry.name);
-                  if (entry.isDirectory()) walk(full);
-                  else if (entry.name === name) hits.push(full);
-                }
-              }
-              walk(".");
-              return hits.length > 0;
-            }
-            const notes = [];
-            const add = (platform, arch, file, sig) => {
-              if (findFile(file)) {
-                notes.push({ platform, arch, url: `${base}/${file}`, signature: sig ? `${base}/${sig}` : null });
-              }
-            };
-            const appImage = `racoon-typper_${version}_amd64.AppImage`;
-            const setupExe = `racoon-typper_${version}_x64-setup.exe`;
-            add("linux-x86_64", "x86_64", appImage, `${appImage}.sig`);
-            add("windows-x86_64", "x86_64", setupExe, `${setupExe}.sig`);
-            const manifest = { version, notes: "", pub_date: new Date().toISOString(), platforms: { "linux-x86_64": notes.filter(n=>n.platform==="linux-x86_64"), "windows-x86_64": notes.filter(n=>n.platform==="windows-x86_64") } };
-            fs.writeFileSync("latest.json", JSON.stringify(manifest, null, 2));
-          '
-      # Checksums are generated last so every attached asset — including the
-      # updater signatures and latest.json produced above — is covered, and
-      # entries use flat basenames matching a plain release download.
-      - name: Generate checksums for the exact release asset set
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd artifacts
-          : > SHA256SUMS
-          while IFS= read -r -d '' f; do
-            hash=$(sha256sum "$f" | awk '{print $1}')
-            printf '%s  %s\n' "$hash" "$(basename "$f")" >> SHA256SUMS
-          done < <(find . -type f \( \
-            -name 'racoon-typper*.deb' -o -name 'racoon-typper*.rpm' -o \
-            -name 'racoon-typper*.AppImage' -o -name 'racoon-typper*.AppImage.sig' -o \
-            -name 'racoon-typper*_x64-setup.exe' -o -name 'racoon-typper*_x64-setup.exe.sig' -o \
-            -name 'racoon-typper*-x86_64.tar.gz' -o -name 'racoon-typper*-x86_64.tar.gz.torrent' \
-            \) -print0)
-          for f in latest.json release-evidence/*; do
-            hash=$(sha256sum "$f" | awk '{print $1}')
-            printf '%s  %s\n' "$hash" "$(basename "$f")" >> SHA256SUMS
-          done
-          test "$(wc -l < SHA256SUMS)" -ge 12 || { echo "unexpectedly few checksum entries"; exit 1; }
-          sort -k 2 -o SHA256SUMS SHA256SUMS
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_COMMIT"
+          node scripts/release-assets.mjs artifacts "$RELEASE_TAG" "$RELEASE_COMMIT"
 
       - name: Create draft release candidate
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
@@ -330,9 +372,9 @@ jobs:
             artifacts/**/*.tar.gz
             artifacts/**/*.torrent
             artifacts/**/*.exe
+            artifacts/**/*.dmg
             artifacts/**/*.sig
             artifacts/SHA256SUMS
-            artifacts/latest.json
             artifacts/release-evidence/*
           body: |
             Release candidate built from the immutable tag above.

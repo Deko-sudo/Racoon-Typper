@@ -41,7 +41,7 @@ impl StreakEngine {
                 // замораживал streak навсегда. Теперь — безопасный reset:
                 // сегодняшний тест начинает новый streak.
                 let days_diff = match (Self::parse_date(last), Self::parse_date(today)) {
-                    (Some(f), Some(t)) => (t - f).num_days(),
+                    (Some(f), Some(t)) => (t - f).get_days() as i64,
                     _ => {
                         let new_current = 1;
                         return (new_current, longest_streak.max(new_current), true);
@@ -68,12 +68,10 @@ impl StreakEngine {
 
     /// Проверяет, активен ли streak (последний тест был сегодня или вчера).
     pub fn is_streak_active(last_date: Option<&str>, today: &str) -> bool {
-        match last_date {
-            None => false,
-            Some(last) => {
-                let diff = Self::days_between(last, today);
-                diff <= 1
-            }
+        let last = last_date.and_then(Self::parse_date);
+        match (last, Self::parse_date(today)) {
+            (Some(last), Some(today)) => (0..=1).contains(&(today - last).get_days()),
+            _ => false,
         }
     }
 
@@ -82,13 +80,13 @@ impl StreakEngine {
         let from_date = Self::parse_date(from);
         let to_date = Self::parse_date(to);
         match (from_date, to_date) {
-            (Some(f), Some(t)) => (t - f).num_days(),
+            (Some(f), Some(t)) => (t - f).get_days() as i64,
             _ => 0,
         }
     }
 
-    fn parse_date(s: &str) -> Option<chrono::NaiveDate> {
-        chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok()
+    fn parse_date(s: &str) -> Option<jiff::civil::Date> {
+        jiff::civil::Date::strptime("%Y-%m-%d", s).ok()
     }
 
     /// Вычисляет streak из списка дат тестов.
@@ -118,7 +116,7 @@ impl StreakEngine {
         }
 
         // Проверяем, активен ли streak сейчас
-        let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+        let today = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
         let last = unique.last().unwrap();
         let diff_to_today = Self::days_between(last, &today);
         if diff_to_today > 1 {
@@ -214,6 +212,26 @@ mod tests {
     #[test]
     fn is_inactive_no_last_date() {
         assert!(!StreakEngine::is_streak_active(None, "2026-06-01"));
+    }
+
+    #[test]
+    fn audit_future_streak_is_not_active() {
+        assert!(!StreakEngine::is_streak_active(
+            Some("2026-06-03"),
+            "2026-06-01"
+        ));
+    }
+
+    #[test]
+    fn audit_malformed_streak_dates_are_not_active() {
+        assert!(!StreakEngine::is_streak_active(
+            Some("invalid"),
+            "2026-06-01"
+        ));
+        assert!(!StreakEngine::is_streak_active(
+            Some("2026-06-01"),
+            "invalid"
+        ));
     }
 
     #[test]

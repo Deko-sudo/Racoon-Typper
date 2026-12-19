@@ -528,13 +528,13 @@ fn dashboard_aggregation_accuracy() {
     for i in 0..10 {
         let record = make_record(i);
         test_repo.save_test(record).unwrap();
-        let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+        let today = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
         daily_repo
             .update_after_test(&today, 30000, 100, 30.0 + i as f64, 85.0 + i as f64)
             .unwrap();
     }
 
-    let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let today = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
     let stats = daily_repo.get_day(&today).unwrap().unwrap();
     assert_eq!(stats.total_tests, 10);
     // avg_wpm = (30+31+...+39)/10 = 34.5

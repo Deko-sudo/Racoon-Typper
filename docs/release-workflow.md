@@ -4,21 +4,36 @@ Releases are deliberately split into verification, a draft release candidate, an
 
 ## 1. Verify the candidate
 
-The normal `CI` workflow runs on pull requests, protected branches, and tags with read-only repository permissions. It verifies Rust, frontend, licensing, and build artifacts but cannot create a release.
+The normal `CI` workflow runs on pushes/PRs targeting `main` or `master`, and
+manual dispatch, with read-only repository permissions. It verifies Rust,
+frontend and licensing; the separate release-candidate workflow builds packages.
+A tag alone does not trigger the current CI workflow. A green historical run
+does not validate a newer source tree.
 
 ## 2. Build a draft release candidate
 
 A maintainer runs **Release candidate** manually and supplies an existing immutable tag such as `v1.2.3`.
 
-The workflow checks that the tag exists and matches the project version, rebuilds Linux and Windows artifacts from that tag, generates `SHA256SUMS`, and creates a draft prerelease. Verify the checksums before installation. A draft release is not public and is not a promotion decision.
+The workflow first enforces the strict license/advisory and vendor-source gates;
+manual dispatch cannot bypass a failed G5 check. It checks tag/version, resolves the tag to one commit and checks out
+that commit for Linux, Windows and Mac Intel/ARM builds. Linux uses Ubuntu 24.04.
+Draft creation waits for deb/AppImage/Fedora RPM restart checks and native
+Windows/Mac EN typing, repeat, abort, PNG and OS image-clipboard acceptance.
+The Mac selector is verified read-only before its full UI probe can act.
 
-The Linux job builds all Linux bundle targets through the Tauri bundler (`deb`, `rpm`, `appimage`). Draft creation is gated on three isolated runtime smokes: the Debian package, the AppImage (`scripts/appimage-smoke.sh` — launch, persisted SQLite state across a restart, clean termination; falls back to `--appimage-extract-and-run` when FUSE is unavailable), and the Windows NSIS installer (the Windows smoke proves first-screen
-rendering, a live practice session start, and restart retention; typed-input
-persistence on headless runners is a documented limitation, TD-NEW23).
+AppImage, NSIS and both DMGs receive detached signatures through the existing
+Tauri signer. These are not Developer ID/notarization or Authenticode. Physical
+keyboard/DPI/real-paste and trusted-key checks remain separate.
+
+The schema-2 inventory requires all eight package/torrent formats, four
+signatures and platform evidence. Missing/duplicate artifacts, source/version
+drift or missing smoke records block draft publication. SHA256SUMS covers the
+exact published bytes, including SBOM/provenance and the manifest. No new RC is
+claimed until the new-version tagged workflow actually succeeds.
 
 ## 3. Promote after approval
 
-A maintainer runs **Promote release** with the same tag only after release evidence is reviewed. Its `release-promotion` environment must be protected in GitHub repository settings with the required maintainer reviewers. This is the approval boundary: the workflow makes the existing draft non-draft and non-prerelease.
+A maintainer runs **Promote release** with the same tag only after release evidence is reviewed. Its `release-promotion` environment must be protected in GitHub repository settings with the required maintainer reviewers. Before PATCH it validates schema/tag/source and compares the draft asset set/sizes with the manifest, rather than relying only on a minimum count. This is a metadata preflight, not signature/byte verification. The protected environment remains the approval boundary. New promotion expects schema 2, not historical schema-1 drafts.
 
 ## Security properties
 
@@ -29,13 +44,10 @@ A maintainer runs **Promote release** with the same tag only after release evide
 
 ## Scope limits
 
-This workflow produces release artifacts and checksums, attaches the checked
-CycloneDX SBOM and repository provenance record, and blocks draft creation on the
-isolated Linux, AppImage, and Windows package smokes. These records are source-to-artifact
-evidence, not cryptographic signing or a byte-for-byte reproducibility claim. The
-runtime smoke intentionally does not claim browser-download export coverage;
-profile transfer remains covered by backend integration tests and the guarded UI
-flow until a stable desktop automation contract exists.
+See [desktop readiness](release/desktop-readiness.md) and [ADR 0010](adr/0010-release-artifact-parity.md).
+Source-to-artifact records and detached signatures do not establish OS signing,
+physical acceptance or byte-for-byte reproducibility. No network feature is
+added to the application. No tag/draft/promotion is authorized by implementation.
 
 ### AppImage supply-chain boundary
 

@@ -292,7 +292,7 @@ impl SessionKernel {
 mod tests {
     use std::convert::Infallible;
 
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_core::{TestMode, TimeMode};
     use racoon_domain::SessionState;
 
@@ -349,10 +349,10 @@ mod tests {
     }
 
     impl SessionWallClock for FixedClock {
-        fn utc_now(&self) -> DateTime<Utc> {
-            DateTime::parse_from_rfc3339("2026-07-13T00:00:00Z")
+        fn utc_now(&self) -> Timestamp {
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp("2026-07-13T00:00:00Z")
                 .expect("fixed timestamp should parse")
-                .with_timezone(&Utc)
         }
     }
 
@@ -454,9 +454,9 @@ mod tests {
         assert_eq!(completions[0].text_length, 1);
         assert_eq!(
             completions[0].completed_at,
-            DateTime::parse_from_rfc3339("2026-07-13T00:00:00Z")
+            jiff::fmt::temporal::DateTimeParser::new()
+                .parse_timestamp("2026-07-13T00:00:00Z")
                 .expect("fixed timestamp should parse")
-                .with_timezone(&Utc)
         );
     }
 

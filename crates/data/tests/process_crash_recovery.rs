@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntent, CompletionPolicySnapshot, FinalizationClaimOutcome, FinalizationLedger,
     FinalizationLedgerClaimOutcome, RecoveryReadiness, SessionCompletion, SessionFinalizer,
@@ -179,7 +179,7 @@ struct DurableEffectSnapshot {
 struct FixedClock;
 
 impl SessionWallClock for FixedClock {
-    fn utc_now(&self) -> DateTime<Utc> {
+    fn utc_now(&self) -> Timestamp {
         timestamp()
     }
 }
@@ -190,14 +190,14 @@ impl StartupRecoverySleeper for NoopSleeper {
     fn sleep(&self, _: Duration) {}
 }
 
-fn timestamp() -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339("2026-07-16T12:00:00Z")
+fn timestamp() -> Timestamp {
+    jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp("2026-07-16T12:00:00Z")
         .expect("fixture timestamp")
-        .with_timezone(&Utc)
 }
 
 fn formatted_timestamp() -> String {
-    timestamp().to_rfc3339_opts(SecondsFormat::Micros, true)
+    timestamp().strftime("%Y-%m-%dT%H:%M:%S.%6fZ").to_string()
 }
 
 fn session_id() -> SessionId {
