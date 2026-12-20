@@ -81,7 +81,8 @@ def run_smoke(command, profile, evidence, window_check, timeout=120, interact=No
     database = profile / "data.db"
     try:
         (profile / "settings.toml").write_text("onboarding_completed = true\n", encoding="utf-8")
-        for attempt in range(2):
+        launches = 3 if interact and sys.platform == "darwin" else 2
+        for attempt in range(launches):
             with (evidence / f"launch-{attempt+1}.log").open("wb") as log:
                 process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
                 try:
@@ -107,12 +108,17 @@ def run_smoke(command, profile, evidence, window_check, timeout=120, interact=No
             # The only direct INSERT above is a custom text, never a result.
             with closing(sqlite3.connect(database)) as db:
                 rows = db.execute("SELECT language, correct_chars, incorrect_chars FROM tests").fetchall()
-            if rows != [("en", 4, 0), ("en", 4, 0)]:
+                lang = os.environ.get("MACOS_PROBE_LANGUAGE", "en")
+                if lang == "ru":
+                    stats = db.execute("SELECT char_stats FROM tests").fetchall()
+                    if any(not all(c in data for c in "фыва") for (data,) in stats):
+                        raise RuntimeError("Cyrillic character statistics missing")
+            if rows != [(lang, 4, 0)] * 2:
                 raise RuntimeError("Native UI did not persist two exact four-character results")
-        result = {"startup_runs": 2, "native_window_observed": True, "persistent_custom_text": True,
+        result = {"startup_runs": launches, "native_window_observed": True, "persistent_custom_text": True,
                   "integrity": "ok", "foreign_key_violations": 0, "typed_input_png_clipboard_verified": False}
         if interact:
-            result["native_ui"] = "two EN completions, repeat, abort, PNG file and OS image clipboard; hardware DPI/paste unverified"
+            result["native_ui"] = f"two {lang.upper()} completions, repeat, abort, PNG file and OS image clipboard; hardware DPI/paste unverified"
         (evidence / "runtime-smoke.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         return result
     finally:
@@ -134,6 +140,8 @@ if __name__ == "__main__":
     interact = None
     if args.ui_probe:
         checks.MARKER = ("Desktop package persistence probe", "asdf", "en")
+        if sys.platform == "darwin" and os.environ.get("MACOS_PROBE_LANGUAGE") == "ru":
+            checks.MARKER = ("Desktop package persistence probe", "фыва", "ru")
         def interact(pid):
             probe = str(args.ui_probe.resolve())
             evidence = str(args.evidence.resolve())

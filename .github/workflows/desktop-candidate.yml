@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(github.head_ref == 'ci/win64-1.4.1' && github.event.pull_request.head.repo.full_name == github.repository && '[{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","python":"python"}]' || '[{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","python":"python"},{"runner":"macos-15","target":"aarch64-apple-darwin","python":"python3"},{"runner":"macos-15-intel","target":"x86_64-apple-darwin","python":"python3"}]') }}
+        include: ${{ fromJSON(github.head_ref == 'ci/win64-1.4.1' && github.event.pull_request.head.repo.full_name == github.repository && '[{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","python":"python"}]' || github.head_ref == 'ci/apple-1.4.2' && github.event.pull_request.head.repo.full_name == github.repository && '[{"runner":"macos-15","target":"aarch64-apple-darwin","python":"python3"},{"runner":"macos-15-intel","target":"x86_64-apple-darwin","python":"python3"}]' || '[{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","python":"python"},{"runner":"macos-15","target":"aarch64-apple-darwin","python":"python3"},{"runner":"macos-15-intel","target":"x86_64-apple-darwin","python":"python3"}]') }}
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -114,7 +114,7 @@ jobs:
           set -euo pipefail
           dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -type f -name '*.dmg' -print -quit)
           test -n "$dmg"
-          bash scripts/macos-dmg-smoke.sh "$dmg"
+          RC_TARGET=${{ matrix.target }} bash scripts/macos-dmg-smoke.sh "$dmg"
       - name: Investigate native Windows UIA input, repeat, abort and PNG delivery
         if: runner.os == 'Windows'
         id: native-ui
@@ -214,6 +214,7 @@ jobs:
         run: |
           dmg=$(find target/${{ matrix.target }}/release/bundle/dmg -type f -name '*.dmg' -print -quit)
           bash scripts/macos-dmg-smoke.sh "$dmg" --ui-probe
+          MACOS_PROBE_LANGUAGE=ru bash scripts/macos-dmg-smoke.sh "$dmg" --ui-probe
       - name: Record actual experiment outcome
         if: always()
         env:
@@ -272,3 +273,76 @@ jobs:
         with:
           name: windows-${{ matrix.scenario }}
           path: evidence/
+
+  macos-rc:
+    if: github.head_ref == 'ci/apple-1.4.2' && github.base_ref == 'master' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: macos-ui
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Only the base revision supplies executable signing tools.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --prefix frontend
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: desktop-candidate-aarch64-apple-darwin
+          path: incoming/arm64
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: desktop-candidate-x86_64-apple-darwin
+          path: incoming/x64
+      - name: Match both tested images to the PR commit and build checksums
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          out = Path('macos-rc')
+          out.mkdir()
+          (out / 'commit.txt').write_text(os.environ['HEAD_SHA'] + '\n')
+          for arch, cpu in [('arm64', 'aarch64'), ('x64', 'x86_64')]:
+              root = Path('incoming') / arch
+              evidence = root / 'candidate-evidence'
+              if (evidence / 'source-commit.txt').read_text().strip() != os.environ['HEAD_SHA']:
+                  raise SystemExit('Wrong source commit')
+              target = cpu + '-apple-darwin'
+              dmg, = (root / 'target' / target / 'release/bundle/dmg').glob('*.dmg')
+              record = json.loads((evidence / 'artifacts.json').read_text())
+              digest = record['artifacts'][str(dmg.relative_to(root))]
+              if record['target'] != target or hashlib.sha256(dmg.read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Wrong target or DMG checksum')
+              shutil.copyfile(dmg, out / f'racoon-typper_1.4.2_{arch}.dmg')
+          PY
+      - name: Create detached Tauri signatures for manual downloads
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          for file in macos-rc/*.dmg; do
+            node frontend/node_modules/@tauri-apps/cli/tauri.js signer sign --private-key "$TAURI_SIGNING_PRIVATE_KEY" --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" "$PWD/$file"
+          done
+      - name: Verify both signatures and checksums
+        env:
+          TAURI_SIGNING_PUBLIC_KEY: ${{ vars.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          for file in macos-rc/*.dmg; do
+            node scripts/verify-tauri-signature.mjs "$file" "$file.sig"
+          done
+          cd macos-rc
+          sha256sum *.dmg *.sig commit.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macos-rc
+          path: macos-rc/
+          if-no-files-found: error
