@@ -1,50 +1,30 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Racoon Typper Contributors
 param(
-  [Parameter(Mandatory = $true)]
-  [string]$Installer
+  [Parameter(Mandatory = $true)] [string]$Installer,
+  [string]$Evidence = 'candidate-evidence/windows-runtime',
+  [switch]$UiProbe
 )
-
 $ErrorActionPreference = 'Stop'
-if (-not (Test-Path -LiteralPath $Installer -PathType Leaf)) {
-  throw "NSIS installer was not found: $Installer"
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+  throw 'Use only on a fresh GitHub-hosted runner, never a personal desktop.'
 }
-
-$workspace = Join-Path ([System.IO.Path]::GetTempPath()) ("racoon-typper-smoke-" + [guid]::NewGuid())
+if (-not (Test-Path -LiteralPath $Installer -PathType Leaf)) { throw 'NSIS installer not found' }
+# Fail before installation/settings writes if any real application profile exists.
+$profile = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'com.racoon.typper'
+if (Test-Path -LiteralPath $profile) { throw 'Existing profile: refusing to modify it.' }
+$workspace = Join-Path ([IO.Path]::GetTempPath()) ('racoon-nsis-' + [guid]::NewGuid())
 $installDirectory = Join-Path $workspace 'install'
-$appData = Join-Path $workspace 'appdata'
-New-Item -ItemType Directory -Force -Path $installDirectory, $appData | Out-Null
-
+New-Item -ItemType Directory -Path $workspace | Out-Null
 try {
   $install = Start-Process -FilePath $Installer -ArgumentList @('/S', "/D=$installDirectory") -Wait -PassThru
   if ($install.ExitCode -ne 0) { throw "NSIS installer exited with $($install.ExitCode)" }
-
-  $executable = Join-Path $installDirectory 'racoon-typper.exe'
-  if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
-    throw "Installed executable was not found: $executable"
-  }
-
-  function Start-And-Stop-App {
-    $previousAppData = $env:APPDATA
-    $env:APPDATA = $appData
-    try {
-      $process = Start-Process -FilePath $executable -PassThru
-      Start-Sleep -Seconds 8
-      if ($process.HasExited) { throw "Application exited during startup with $($process.ExitCode)" }
-      Stop-Process -Id $process.Id -ErrorAction Stop
-      $process.WaitForExit()
-    } finally {
-      $env:APPDATA = $previousAppData
-    }
-  }
-
-  Start-And-Stop-App
-  $database = Join-Path $appData 'com.racoon.typper\data.db'
-  if (-not (Test-Path -LiteralPath $database -PathType Leaf)) {
-    throw "First launch did not create the expected application database: $database"
-  }
-  Start-And-Stop-App
-  Write-Output 'Windows NSIS smoke passed: installed, launched twice, and retained application data.'
+  $exe = Join-Path $installDirectory 'racoon-app.exe'
+  if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Installed executable not found' }
+  $probeArguments = @()
+  if ($UiProbe) { $probeArguments = @('--ui-probe', 'scripts/windows-ui-probe.ps1') }
+  python scripts/desktop-runtime-smoke.py --executable $exe --evidence $Evidence @probeArguments
+  if ($LASTEXITCODE -ne 0) { throw 'Windows window/database restart smoke failed; see evidence logs.' }
 } finally {
   Remove-Item -LiteralPath $workspace -Recurse -Force -ErrorAction SilentlyContinue
 }

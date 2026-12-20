@@ -742,7 +742,7 @@ fn block_reason_for(action: StartupRecoveryCandidateAction) -> Option<StartupRec
 mod tests {
     use std::sync::Mutex;
 
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
     use racoon_core::ReplayFrame;
     use racoon_domain::{CharStatus, FinalStats};
     use serde_json::json;
@@ -761,10 +761,10 @@ mod tests {
         SessionId::parse(SESSION_A).expect("fixture UUIDv7")
     }
 
-    fn now() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-07-16T12:00:00Z")
+    fn now() -> Timestamp {
+        jiff::fmt::temporal::DateTimeParser::new()
+            .parse_timestamp("2026-07-16T12:00:00Z")
             .expect("fixture timestamp")
-            .with_timezone(&Utc)
     }
 
     fn intent() -> CompletionIntent {
@@ -808,7 +808,7 @@ mod tests {
     struct FixedClock;
 
     impl SessionWallClock for FixedClock {
-        fn utc_now(&self) -> DateTime<Utc> {
+        fn utc_now(&self) -> Timestamp {
             now()
         }
     }
@@ -927,7 +927,7 @@ mod tests {
             &self,
             _: &SessionId,
             _: &CompletionIntentFingerprint,
-            _: DateTime<Utc>,
+            _: Timestamp,
         ) -> Result<FinalizationLedgerClaimOutcome, RecoveryPortFailure> {
             Ok(FinalizationLedgerClaimOutcome::Claimed)
         }
@@ -936,7 +936,7 @@ mod tests {
             &self,
             _: &SessionId,
             _: &CompletionIntentFingerprint,
-            _: DateTime<Utc>,
+            _: Timestamp,
         ) -> Result<FinalizationCommitOutcome, RecoveryPortFailure> {
             unreachable!("not used by startup recovery")
         }

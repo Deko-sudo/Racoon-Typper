@@ -6,7 +6,7 @@ use std::sync::{Arc, Barrier};
 use std::thread;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use racoon_application::{
     CompletionIntent, CompletionIntentFingerprint, CompletionIntentLoadOutcome,
     CompletionIntentMetadata, CompletionPolicySnapshot, DurableSessionState,
@@ -35,10 +35,10 @@ const SESSION_D: &str = "018f0c2e-7b8d-7abc-8def-0123456789ad";
 const SESSION_E: &str = "018f0c2e-7b8d-7abc-8def-0123456789ae";
 const SESSION_F: &str = "018f0c2e-7b8d-7abc-8def-0123456789af";
 
-fn timestamp(value: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(value)
+fn timestamp(value: &str) -> Timestamp {
+    jiff::fmt::temporal::DateTimeParser::new()
+        .parse_timestamp(value)
         .expect("fixture timestamp")
-        .with_timezone(&Utc)
 }
 
 fn session_id(value: &str) -> SessionId {
@@ -624,6 +624,37 @@ fn records_starts_and_immutable_intents_with_reopen_safe_retries() {
         ledger.record_started(&start),
         Ok(LedgerMutationOutcome::Conflicting(_))
     ));
+}
+
+#[test]
+fn legacy_v007_completion_is_loaded_without_quarantine() {
+    let database = Database::open_in_memory().unwrap();
+    let ledger = SqliteSessionRecoveryLedger::new(&database);
+    let id = session_id(SESSION_A);
+    ledger
+        .record_started(&started(id.clone(), "2026-07-16T10:00:00Z"))
+        .unwrap();
+    let original = intent(id.clone(), "en", json!({"language": "en"}));
+    let legacy = std::str::from_utf8(original.canonical_payload())
+        .unwrap()
+        .replace("2026-07-16T12:00:00Z", "2026-07-16T12:00:00.123456700Z");
+    assert_ne!(legacy.as_bytes(), original.canonical_payload());
+    let fingerprint = CompletionIntentFingerprint::from_canonical_bytes(legacy.as_bytes());
+    insert_raw_intent(
+        &database,
+        &id,
+        1,
+        1,
+        fingerprint.as_str(),
+        legacy.as_bytes(),
+        legacy.len() as i64,
+    );
+    let CompletionIntentLoadOutcome::Found(restored) = ledger.load_completion_intent(&id).unwrap()
+    else {
+        panic!("legacy V007 completion should be recoverable");
+    };
+    assert_eq!(restored.canonical_payload(), legacy.as_bytes());
+    assert_eq!(restored.fingerprint(), &fingerprint);
 }
 
 #[test]
@@ -1779,11 +1810,13 @@ fn finalizer_daily_goal_met(policy: CompletionPolicySnapshot, duration_ms: u64) 
 
 #[test]
 fn session_finalizer_daily_goal_policy_preserves_zero_and_fractional_time_boundaries() {
-    assert!(finalizer_daily_goal_met(
+    // Zero/negative targets are unset goals and are never met — matching the
+    // live-completion path and the WPM/accuracy zero rules.
+    assert!(!finalizer_daily_goal_met(
         CompletionPolicySnapshot::time(0.0),
         0
     ));
-    assert!(finalizer_daily_goal_met(
+    assert!(!finalizer_daily_goal_met(
         CompletionPolicySnapshot::time(-1.0),
         0
     ));

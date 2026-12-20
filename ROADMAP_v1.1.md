@@ -1,5 +1,7 @@
 # Roadmap v1.1 — Racoon Typper
 
+> Historical feature inventory, not the current release plan. See [ROADMAP.md](ROADMAP.md) and [desktop readiness](docs/release/desktop-readiness.md). Completed candidate features must not be reimplemented from this list. Cloud/LAN/updater/URL-import ideas are excluded by the owner's strict-offline scope.
+
 ## Planned Features
 
 ### v1.1

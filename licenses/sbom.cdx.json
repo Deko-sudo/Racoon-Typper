@@ -13,7 +13,7 @@
     "component": {
       "type": "application",
       "name": "racoon-typper",
-      "version": "1.1.0",
+      "version": "1.4.2",
       "licenses": [
         {
           "license": {
@@ -43,23 +43,6 @@
     },
     {
       "type": "library",
-      "name": "ahash",
-      "version": "0.8.12",
-      "purl": "pkg:cargo/ahash@0.8.12",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/tkaitchuck/ahash"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "aho-corasick",
       "version": "1.1.4",
       "purl": "pkg:cargo/aho-corasick@1.1.4",
@@ -78,8 +61,8 @@
     {
       "type": "library",
       "name": "alloc-no-stdlib",
-      "version": "2.0.4",
-      "purl": "pkg:cargo/alloc-no-stdlib@2.0.4",
+      "version": "3.0.0",
+      "purl": "pkg:cargo/alloc-no-stdlib@3.0.0",
       "licenses": [
         {
           "expression": "BSD-3-Clause"
@@ -95,8 +78,8 @@
     {
       "type": "library",
       "name": "alloc-stdlib",
-      "version": "0.2.4",
-      "purl": "pkg:cargo/alloc-stdlib@0.2.4",
+      "version": "0.3.0",
+      "purl": "pkg:cargo/alloc-stdlib@0.3.0",
       "licenses": [
         {
           "expression": "BSD-3-Clause"
@@ -131,8 +114,8 @@
     {
       "type": "library",
       "name": "anyhow",
-      "version": "1.0.102",
-      "purl": "pkg:cargo/anyhow@1.0.102",
+      "version": "1.0.103",
+      "purl": "pkg:cargo/anyhow@1.0.103",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -147,9 +130,9 @@
     },
     {
       "type": "library",
-      "name": "async-trait",
-      "version": "0.1.89",
-      "purl": "pkg:cargo/async-trait@0.1.89",
+      "name": "arboard",
+      "version": "3.6.1",
+      "purl": "pkg:cargo/arboard@3.6.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -158,7 +141,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/dtolnay/async-trait"
+          "url": "https://github.com/1Password/arboard"
         }
       ]
     },
@@ -252,6 +235,23 @@
       "name": "base64",
       "version": "0.22.1",
       "purl": "pkg:cargo/base64@0.22.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/marshallpierce/rust-base64"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "base64",
+      "version": "0.23.1",
+      "purl": "pkg:cargo/base64@0.23.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -371,8 +371,8 @@
     {
       "type": "library",
       "name": "brotli-decompressor",
-      "version": "5.0.3",
-      "purl": "pkg:cargo/brotli-decompressor@5.0.3",
+      "version": "6.0.1",
+      "purl": "pkg:cargo/brotli-decompressor@6.0.1",
       "licenses": [
         {
           "license": {
@@ -390,8 +390,8 @@
     {
       "type": "library",
       "name": "brotli",
-      "version": "8.0.4",
-      "purl": "pkg:cargo/brotli@8.0.4",
+      "version": "9.0.0",
+      "purl": "pkg:cargo/brotli@9.0.0",
       "licenses": [
         {
           "expression": "BSD-3-Clause AND MIT"
@@ -454,6 +454,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/Lokathor/bytemuck"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "byteorder-lite",
+      "version": "0.1.0",
+      "purl": "pkg:cargo/byteorder-lite@0.1.0",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/image-rs/byteorder-lite"
         }
       ]
     },
@@ -562,8 +579,8 @@
     {
       "type": "library",
       "name": "cargo_toml",
-      "version": "0.22.3",
-      "purl": "pkg:cargo/cargo_toml@0.22.3",
+      "version": "1.0.1",
+      "purl": "pkg:cargo/cargo_toml@1.0.1",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -632,8 +649,8 @@
     {
       "type": "library",
       "name": "cfb",
-      "version": "0.7.3",
-      "purl": "pkg:cargo/cfb@0.7.3",
+      "version": "0.14.0",
+      "purl": "pkg:cargo/cfb@0.14.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -699,6 +716,23 @@
     },
     {
       "type": "library",
+      "name": "clipboard-win",
+      "version": "5.4.1",
+      "purl": "pkg:cargo/clipboard-win@5.4.1",
+      "licenses": [
+        {
+          "expression": "BSL-1.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/DoumanAsh/clipboard-win"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "combine",
       "version": "4.6.7",
       "purl": "pkg:cargo/combine@4.6.7",
@@ -717,8 +751,8 @@
     {
       "type": "library",
       "name": "cookie",
-      "version": "0.18.1",
-      "purl": "pkg:cargo/cookie@0.18.1",
+      "version": "0.18.4",
+      "purl": "pkg:cargo/cookie@0.18.4",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -869,6 +903,23 @@
     },
     {
       "type": "library",
+      "name": "crunchy",
+      "version": "0.2.4",
+      "purl": "pkg:cargo/crunchy@0.2.4",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/eira-fransham/crunchy"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "crypto-common",
       "version": "0.1.7",
       "purl": "pkg:cargo/crypto-common@0.1.7",
@@ -887,8 +938,8 @@
     {
       "type": "library",
       "name": "cssparser-macros",
-      "version": "0.6.1",
-      "purl": "pkg:cargo/cssparser-macros@0.6.1",
+      "version": "0.7.1",
+      "purl": "pkg:cargo/cssparser-macros@0.7.1",
       "licenses": [
         {
           "expression": "MPL-2.0"
@@ -904,8 +955,8 @@
     {
       "type": "library",
       "name": "cssparser",
-      "version": "0.36.0",
-      "purl": "pkg:cargo/cssparser@0.36.0",
+      "version": "0.37.0",
+      "purl": "pkg:cargo/cssparser@0.37.0",
       "licenses": [
         {
           "expression": "MPL-2.0"
@@ -920,26 +971,9 @@
     },
     {
       "type": "library",
-      "name": "ctor-proc-macro",
-      "version": "0.0.7",
-      "purl": "pkg:cargo/ctor-proc-macro@0.0.7",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "ctor",
-      "version": "0.8.0",
-      "purl": "pkg:cargo/ctor@0.8.0",
+      "version": "1.0.13",
+      "purl": "pkg:cargo/ctor@1.0.13",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -948,7 +982,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/mmastrac/rust-ctor"
+          "url": "https://github.com/mmastrac/linktime"
         }
       ]
     },
@@ -1110,8 +1144,8 @@
     {
       "type": "library",
       "name": "dirs",
-      "version": "6.0.0",
-      "purl": "pkg:cargo/dirs@6.0.0",
+      "version": "7.0.0",
+      "purl": "pkg:cargo/dirs@7.0.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -1120,7 +1154,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/soc/dirs-rs"
+          "url": "https://codeberg.org/dirs/dirs-rs"
         }
       ]
     },
@@ -1195,8 +1229,8 @@
     {
       "type": "library",
       "name": "dom_query",
-      "version": "0.27.0",
-      "purl": "pkg:cargo/dom_query@0.27.0",
+      "version": "0.28.0",
+      "purl": "pkg:cargo/dom_query@0.28.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -1206,6 +1240,25 @@
         {
           "type": "vcs",
           "url": "https://github.com/niklak/dom_query"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "downcast-rs",
+      "version": "1.2.1",
+      "purl": "pkg:cargo/downcast-rs@1.2.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT/Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/marcianx/downcast-rs"
         }
       ]
     },
@@ -1257,40 +1310,6 @@
         {
           "type": "vcs",
           "url": "https://github.com/dtolnay/dtoa"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "dtor-proc-macro",
-      "version": "0.0.6",
-      "purl": "pkg:cargo/dtor-proc-macro@0.0.6",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/mmastrac/rust-ctor"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "dtor",
-      "version": "0.3.0",
-      "purl": "pkg:cargo/dtor@0.3.0",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/mmastrac/rust-ctor"
         }
       ]
     },
@@ -1398,6 +1417,40 @@
     },
     {
       "type": "library",
+      "name": "errno",
+      "version": "0.3.14",
+      "purl": "pkg:cargo/errno@0.3.14",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/lambda-fairy/rust-errno"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "error-code",
+      "version": "3.3.2",
+      "purl": "pkg:cargo/error-code@3.3.2",
+      "licenses": [
+        {
+          "expression": "BSL-1.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/DoumanAsh/error-code"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "fallible-iterator",
       "version": "0.3.0",
       "purl": "pkg:cargo/fallible-iterator@0.3.0",
@@ -1448,6 +1501,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/smol-rs/fastrand"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "fax",
+      "version": "0.2.7",
+      "purl": "pkg:cargo/fax@0.2.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/pdf-rs/fax"
         }
       ]
     },
@@ -1504,6 +1574,23 @@
     },
     {
       "type": "library",
+      "name": "fixedbitset",
+      "version": "0.5.7",
+      "purl": "pkg:cargo/fixedbitset@0.5.7",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/petgraph/fixedbitset"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "flate2",
       "version": "1.1.9",
       "purl": "pkg:cargo/flate2@1.1.9",
@@ -1535,6 +1622,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/servo/rust-fnv"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "foldhash",
+      "version": "0.1.5",
+      "purl": "pkg:cargo/foldhash@0.1.5",
+      "licenses": [
+        {
+          "expression": "Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/orlp/foldhash"
         }
       ]
     },
@@ -1615,8 +1719,8 @@
     {
       "type": "library",
       "name": "form_urlencoded",
-      "version": "1.2.2",
-      "purl": "pkg:cargo/form_urlencoded@1.2.2",
+      "version": "1.2.3",
+      "purl": "pkg:cargo/form_urlencoded@1.2.3",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -1903,6 +2007,23 @@
     },
     {
       "type": "library",
+      "name": "gethostname",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/gethostname@1.1.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://codeberg.org/swsnr/gethostname.rs.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "getrandom",
       "version": "0.2.17",
       "purl": "pkg:cargo/getrandom@0.2.17",
@@ -2001,6 +2122,28 @@
           "type": "vcs",
           "url": "https://github.com/gtk-rs/gtk-rs-core"
         }
+      ],
+      "properties": [
+        {
+          "name": "racoon:vendor:path",
+          "value": "vendor/glib-macros-0.18.5"
+        },
+        {
+          "name": "racoon:vendor:upstream_source",
+          "value": "registry+https://github.com/rust-lang/crates.io-index"
+        },
+        {
+          "name": "racoon:vendor:upstream_archive_sha256",
+          "value": "0bb0228f477c0900c880fd78c8759b95c7636dbd7842707f49e132378aa2acdc"
+        },
+        {
+          "name": "racoon:vendor:patch",
+          "value": "patches/glib-macros-0.18.5-syn-diagnostics.patch"
+        },
+        {
+          "name": "racoon:vendor:patch_sha256",
+          "value": "0cb2266701392bc686a0f744dc8adcc858db3d008a6dd85a7a2fb895d4ec831c"
+        }
       ]
     },
     {
@@ -2034,6 +2177,28 @@
         {
           "type": "vcs",
           "url": "https://github.com/gtk-rs/gtk-rs-core"
+        }
+      ],
+      "properties": [
+        {
+          "name": "racoon:vendor:path",
+          "value": "vendor/glib-0.18.5"
+        },
+        {
+          "name": "racoon:vendor:upstream_source",
+          "value": "registry+https://github.com/rust-lang/crates.io-index"
+        },
+        {
+          "name": "racoon:vendor:upstream_archive_sha256",
+          "value": "233daaf6e83ae6a12a52055f568f9d7cf4671dabb78ff9560ab6da230ce00ee5"
+        },
+        {
+          "name": "racoon:vendor:patch",
+          "value": "patches/glib-0.18.5-variant-str-iter.patch"
+        },
+        {
+          "name": "racoon:vendor:patch_sha256",
+          "value": "c94b65d2dd13f0c607589c12db308522dd3c936f97ed8762f688cc7ae83a3cac"
         }
       ]
     },
@@ -2120,6 +2285,45 @@
           "type": "vcs",
           "url": "https://github.com/gtk-rs/gtk3-rs"
         }
+      ],
+      "properties": [
+        {
+          "name": "racoon:vendor:path",
+          "value": "vendor/gtk3-macros-0.18.2"
+        },
+        {
+          "name": "racoon:vendor:upstream_source",
+          "value": "registry+https://github.com/rust-lang/crates.io-index"
+        },
+        {
+          "name": "racoon:vendor:upstream_archive_sha256",
+          "value": "52ff3c5b21f14f0736fed6dcfc0bfb4225ebf5725f3c0209edeec181e4d73e9d"
+        },
+        {
+          "name": "racoon:vendor:patch",
+          "value": "patches/gtk3-macros-0.18.2-syn-diagnostics.patch"
+        },
+        {
+          "name": "racoon:vendor:patch_sha256",
+          "value": "d480b2681dbe4c46410fbc5380ff3b4555b0d6c847db83dc4ff1ad4a9ba39b91"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "half",
+      "version": "2.7.1",
+      "purl": "pkg:cargo/half@2.7.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/VoidStarKat/half-rs"
+        }
       ]
     },
     {
@@ -2142,8 +2346,25 @@
     {
       "type": "library",
       "name": "hashbrown",
-      "version": "0.14.5",
-      "purl": "pkg:cargo/hashbrown@0.14.5",
+      "version": "0.15.5",
+      "purl": "pkg:cargo/hashbrown@0.15.5",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/rust-lang/hashbrown"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "hashbrown",
+      "version": "0.16.1",
+      "purl": "pkg:cargo/hashbrown@0.16.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2176,8 +2397,8 @@
     {
       "type": "library",
       "name": "hashlink",
-      "version": "0.9.1",
-      "purl": "pkg:cargo/hashlink@0.9.1",
+      "version": "0.12.3",
+      "purl": "pkg:cargo/hashlink@0.12.3",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2186,7 +2407,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kyren/hashlink"
+          "url": "https://github.com/djc/hashlink"
         }
       ]
     },
@@ -2244,8 +2465,8 @@
     {
       "type": "library",
       "name": "html5ever",
-      "version": "0.38.0",
-      "purl": "pkg:cargo/html5ever@0.38.0",
+      "version": "0.39.0",
+      "purl": "pkg:cargo/html5ever@0.39.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2585,6 +2806,23 @@
     },
     {
       "type": "library",
+      "name": "image",
+      "version": "0.25.10",
+      "purl": "pkg:cargo/image@0.25.10",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/image-rs/image"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "indexmap",
       "version": "1.9.3",
       "purl": "pkg:cargo/indexmap@1.9.3",
@@ -2620,8 +2858,8 @@
     {
       "type": "library",
       "name": "infer",
-      "version": "0.19.0",
-      "purl": "pkg:cargo/infer@0.19.0",
+      "version": "0.22.0",
+      "purl": "pkg:cargo/infer@0.22.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -2699,6 +2937,91 @@
         {
           "type": "vcs",
           "url": "https://github.com/tauri-apps/javascriptcore-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-core",
+      "version": "0.1.8",
+      "purl": "pkg:cargo/jiff-core@0.1.8",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-static",
+      "version": "0.2.46",
+      "purl": "pkg:cargo/jiff-static@0.2.46",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-tzdb-platform",
+      "version": "0.1.3",
+      "purl": "pkg:cargo/jiff-tzdb-platform@0.1.3",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff-tzdb",
+      "version": "0.1.10",
+      "purl": "pkg:cargo/jiff-tzdb@0.1.10",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jiff",
+      "version": "0.2.46",
+      "purl": "pkg:cargo/jiff@0.2.46",
+      "licenses": [
+        {
+          "expression": "Unlicense OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/BurntSushi/jiff"
         }
       ]
     },
@@ -2792,8 +3115,8 @@
     {
       "type": "library",
       "name": "json-patch",
-      "version": "3.0.1",
-      "purl": "pkg:cargo/json-patch@3.0.1",
+      "version": "4.2.0",
+      "purl": "pkg:cargo/json-patch@4.2.0",
       "licenses": [
         {
           "license": {
@@ -2811,8 +3134,8 @@
     {
       "type": "library",
       "name": "jsonptr",
-      "version": "0.6.3",
-      "purl": "pkg:cargo/jsonptr@0.6.3",
+      "version": "0.7.1",
+      "purl": "pkg:cargo/jsonptr@0.7.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2828,8 +3151,8 @@
     {
       "type": "library",
       "name": "keyboard-types",
-      "version": "0.7.0",
-      "purl": "pkg:cargo/keyboard-types@0.7.0",
+      "version": "0.8.3",
+      "purl": "pkg:cargo/keyboard-types@0.8.3",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -2838,7 +3161,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pyfisch/keyboard-types"
+          "url": "https://github.com/rust-windowing/keyboard-types"
         }
       ]
     },
@@ -2937,8 +3260,8 @@
     {
       "type": "library",
       "name": "libsqlite3-sys",
-      "version": "0.28.0",
-      "purl": "pkg:cargo/libsqlite3-sys@0.28.0",
+      "version": "0.39.1",
+      "purl": "pkg:cargo/libsqlite3-sys@0.39.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -2948,6 +3271,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/rusqlite/rusqlite"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "purl": "pkg:cargo/linux-raw-sys@0.12.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/sunfishcode/linux-raw-sys"
         }
       ]
     },
@@ -3005,8 +3345,8 @@
     {
       "type": "library",
       "name": "markup5ever",
-      "version": "0.38.0",
-      "purl": "pkg:cargo/markup5ever@0.38.0",
+      "version": "0.39.0",
+      "purl": "pkg:cargo/markup5ever@0.39.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -3106,9 +3446,26 @@
     },
     {
       "type": "library",
+      "name": "moxcms",
+      "version": "0.8.1",
+      "purl": "pkg:cargo/moxcms@0.8.1",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/awxkee/moxcms.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "muda",
-      "version": "0.19.3",
-      "purl": "pkg:cargo/muda@0.19.3",
+      "version": "0.20.0",
+      "purl": "pkg:cargo/muda@0.20.0",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -3118,6 +3475,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/tauri-apps/muda"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ndk-context",
+      "version": "0.1.1",
+      "purl": "pkg:cargo/ndk-context@0.1.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/rust-windowing/android-ndk-rs"
         }
       ]
     },
@@ -3169,6 +3543,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/mbrubeck/rust-debug-unreachable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "nom",
+      "version": "8.0.0",
+      "purl": "pkg:cargo/nom@8.0.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/rust-bakery/nom"
         }
       ]
     },
@@ -3565,6 +3956,23 @@
     },
     {
       "type": "library",
+      "name": "os_pipe",
+      "version": "1.2.3",
+      "purl": "pkg:cargo/os_pipe@1.2.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/oconnor663/os_pipe.rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "pango-sys",
       "version": "0.18.0",
       "purl": "pkg:cargo/pango-sys@0.18.0",
@@ -3645,6 +4053,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/servo/rust-url/"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "petgraph",
+      "version": "0.8.3",
+      "purl": "pkg:cargo/petgraph@0.8.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/petgraph/petgraph"
         }
       ]
     },
@@ -3770,8 +4195,8 @@
     {
       "type": "library",
       "name": "plist",
-      "version": "1.9.0",
-      "purl": "pkg:cargo/plist@1.9.0",
+      "version": "1.10.1",
+      "purl": "pkg:cargo/plist@1.10.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -3815,6 +4240,40 @@
         {
           "type": "vcs",
           "url": "https://github.com/image-rs/image-png"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "portable-atomic-util",
+      "version": "0.2.8",
+      "purl": "pkg:cargo/portable-atomic-util@0.2.8",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/taiki-e/portable-atomic-util"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "purl": "pkg:cargo/portable-atomic@1.15.0",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/taiki-e/portable-atomic"
         }
       ]
     },
@@ -3922,40 +4381,6 @@
     },
     {
       "type": "library",
-      "name": "proc-macro-error-attr",
-      "version": "1.0.4",
-      "purl": "pkg:cargo/proc-macro-error-attr@1.0.4",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://gitlab.com/CreepySkeleton/proc-macro-error"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "proc-macro-error",
-      "version": "1.0.4",
-      "purl": "pkg:cargo/proc-macro-error@1.0.4",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://gitlab.com/CreepySkeleton/proc-macro-error"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "proc-macro2",
       "version": "1.0.106",
       "purl": "pkg:cargo/proc-macro2@1.0.106",
@@ -3973,9 +4398,62 @@
     },
     {
       "type": "library",
+      "name": "pxfm",
+      "version": "0.1.30",
+      "purl": "pkg:cargo/pxfm@0.1.30",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/awxkee/pxfm"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "quick-error",
+      "version": "2.0.1",
+      "purl": "pkg:cargo/quick-error@2.0.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT/Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "http://github.com/tailhook/quick-error"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "quick-xml",
-      "version": "0.39.4",
-      "purl": "pkg:cargo/quick-xml@0.39.4",
+      "version": "0.41.0",
+      "purl": "pkg:cargo/quick-xml@0.41.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tafia/quick-xml"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "quick-xml",
+      "version": "0.42.0",
+      "purl": "pkg:cargo/quick-xml@0.42.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -4127,8 +4605,8 @@
     {
       "type": "library",
       "name": "refinery-core",
-      "version": "0.8.16",
-      "purl": "pkg:cargo/refinery-core@0.8.16",
+      "version": "0.10.2",
+      "purl": "pkg:cargo/refinery-core@0.10.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4144,8 +4622,8 @@
     {
       "type": "library",
       "name": "refinery-macros",
-      "version": "0.8.16",
-      "purl": "pkg:cargo/refinery-macros@0.8.16",
+      "version": "0.10.0",
+      "purl": "pkg:cargo/refinery-macros@0.10.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4161,8 +4639,8 @@
     {
       "type": "library",
       "name": "refinery",
-      "version": "0.8.16",
-      "purl": "pkg:cargo/refinery@0.8.16",
+      "version": "0.10.0",
+      "purl": "pkg:cargo/refinery@0.10.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -4245,9 +4723,37 @@
     },
     {
       "type": "library",
+      "name": "rfd",
+      "version": "0.16.0",
+      "purl": "pkg:cargo/rfd@0.16.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/PolyMeilex/rfd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "rsqlite-vfs",
+      "version": "0.1.1",
+      "purl": "pkg:cargo/rsqlite-vfs@0.1.1",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "rusqlite",
-      "version": "0.31.0",
-      "purl": "pkg:cargo/rusqlite@0.31.0",
+      "version": "0.41.1",
+      "purl": "pkg:cargo/rusqlite@0.41.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -4291,6 +4797,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/rust-lang/rustc-hash"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "rustix",
+      "version": "1.1.6",
+      "purl": "pkg:cargo/rustix@1.1.6",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/bytecodealliance/rustix"
         }
       ]
     },
@@ -4418,8 +4941,8 @@
     {
       "type": "library",
       "name": "selectors",
-      "version": "0.36.1",
-      "purl": "pkg:cargo/selectors@0.36.1",
+      "version": "0.38.0",
+      "purl": "pkg:cargo/selectors@0.38.0",
       "licenses": [
         {
           "expression": "MPL-2.0"
@@ -4503,8 +5026,8 @@
     {
       "type": "library",
       "name": "serde_json",
-      "version": "1.0.150",
-      "purl": "pkg:cargo/serde_json@1.0.150",
+      "version": "1.0.157",
+      "purl": "pkg:cargo/serde_json@1.0.157",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4861,6 +5384,23 @@
     },
     {
       "type": "library",
+      "name": "sqlite-wasm-rs",
+      "version": "0.5.5",
+      "purl": "pkg:cargo/sqlite-wasm-rs@0.5.5",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Spxg/sqlite-wasm-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "stable_deref_trait",
       "version": "1.2.1",
       "purl": "pkg:cargo/stable_deref_trait@1.2.1",
@@ -4873,6 +5413,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/storyyeller/stable_deref_trait"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "static_vcruntime",
+      "version": "3.0.0",
+      "purl": "pkg:cargo/static_vcruntime@3.0.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/ChrisDenton/static_vcruntime"
         }
       ]
     },
@@ -4930,8 +5487,8 @@
     {
       "type": "library",
       "name": "swift-rs",
-      "version": "1.0.7",
-      "purl": "pkg:cargo/swift-rs@1.0.7",
+      "version": "1.0.9",
+      "purl": "pkg:cargo/swift-rs@1.0.9",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -4941,23 +5498,6 @@
         {
           "type": "vcs",
           "url": "https://github.com/Brendonovich/swift-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "syn",
-      "version": "1.0.109",
-      "purl": "pkg:cargo/syn@1.0.109",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/dtolnay/syn"
         }
       ]
     },
@@ -5032,8 +5572,8 @@
     {
       "type": "library",
       "name": "tao-macros",
-      "version": "0.1.3",
-      "purl": "pkg:cargo/tao-macros@0.1.3",
+      "version": "0.1.4",
+      "purl": "pkg:cargo/tao-macros@0.1.4",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5049,8 +5589,8 @@
     {
       "type": "library",
       "name": "tao",
-      "version": "0.35.3",
-      "purl": "pkg:cargo/tao@0.35.3",
+      "version": "0.37.1",
+      "purl": "pkg:cargo/tao@0.37.1",
       "licenses": [
         {
           "expression": "Apache-2.0"
@@ -5083,8 +5623,8 @@
     {
       "type": "library",
       "name": "tauri-build",
-      "version": "2.6.3",
-      "purl": "pkg:cargo/tauri-build@2.6.3",
+      "version": "2.7.3",
+      "purl": "pkg:cargo/tauri-build@2.7.3",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5100,8 +5640,8 @@
     {
       "type": "library",
       "name": "tauri-codegen",
-      "version": "2.6.3",
-      "purl": "pkg:cargo/tauri-codegen@2.6.3",
+      "version": "2.7.3",
+      "purl": "pkg:cargo/tauri-codegen@2.7.3",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5117,8 +5657,76 @@
     {
       "type": "library",
       "name": "tauri-macros",
+      "version": "2.7.3",
+      "purl": "pkg:cargo/tauri-macros@2.7.3",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tauri-apps/tauri"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tauri-plugin-clipboard-manager",
+      "version": "2.3.2",
+      "purl": "pkg:cargo/tauri-plugin-clipboard-manager@2.3.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tauri-apps/plugins-workspace"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tauri-plugin-dialog",
+      "version": "2.7.2",
+      "purl": "pkg:cargo/tauri-plugin-dialog@2.7.2",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tauri-apps/plugins-workspace"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tauri-plugin-fs",
+      "version": "2.5.1",
+      "purl": "pkg:cargo/tauri-plugin-fs@2.5.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tauri-apps/plugins-workspace"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tauri-plugin",
       "version": "2.6.3",
-      "purl": "pkg:cargo/tauri-macros@2.6.3",
+      "purl": "pkg:cargo/tauri-plugin@2.6.3",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5134,8 +5742,8 @@
     {
       "type": "library",
       "name": "tauri-runtime-wry",
-      "version": "2.11.3",
-      "purl": "pkg:cargo/tauri-runtime-wry@2.11.3",
+      "version": "2.12.2",
+      "purl": "pkg:cargo/tauri-runtime-wry@2.12.2",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5151,8 +5759,8 @@
     {
       "type": "library",
       "name": "tauri-runtime",
-      "version": "2.11.3",
-      "purl": "pkg:cargo/tauri-runtime@2.11.3",
+      "version": "2.12.2",
+      "purl": "pkg:cargo/tauri-runtime@2.12.2",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5168,8 +5776,8 @@
     {
       "type": "library",
       "name": "tauri-utils",
-      "version": "2.9.3",
-      "purl": "pkg:cargo/tauri-utils@2.9.3",
+      "version": "2.10.2",
+      "purl": "pkg:cargo/tauri-utils@2.10.2",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5202,8 +5810,8 @@
     {
       "type": "library",
       "name": "tauri",
-      "version": "2.11.3",
-      "purl": "pkg:cargo/tauri@2.11.3",
+      "version": "2.12.4",
+      "purl": "pkg:cargo/tauri@2.12.4",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -5298,6 +5906,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/dtolnay/thiserror"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tiff",
+      "version": "0.11.3",
+      "purl": "pkg:cargo/tiff@0.11.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/image-rs/image-tiff"
         }
       ]
     },
@@ -5423,8 +6048,8 @@
     {
       "type": "library",
       "name": "tokio",
-      "version": "1.52.3",
-      "purl": "pkg:cargo/tokio@1.52.3",
+      "version": "1.53.4",
+      "purl": "pkg:cargo/tokio@1.53.4",
       "licenses": [
         {
           "expression": "MIT"
@@ -5442,23 +6067,6 @@
       "name": "toml_datetime",
       "version": "0.6.11",
       "purl": "pkg:cargo/toml_datetime@0.6.11",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml_datetime",
-      "version": "0.7.5+spec-1.1.0",
-      "purl": "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5575,23 +6183,6 @@
     },
     {
       "type": "library",
-      "name": "toml_write",
-      "version": "0.1.2",
-      "purl": "pkg:cargo/toml_write@0.1.2",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "toml_writer",
       "version": "1.1.1+spec-1.1.0",
       "purl": "pkg:cargo/toml_writer@1.1.1+spec-1.1.0",
@@ -5612,23 +6203,6 @@
       "name": "toml",
       "version": "0.8.23",
       "purl": "pkg:cargo/toml@0.8.23",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/toml-rs/toml"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toml",
-      "version": "0.9.12+spec-1.1.0",
-      "purl": "pkg:cargo/toml@0.9.12+spec-1.1.0",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5763,8 +6337,8 @@
     {
       "type": "library",
       "name": "tray-icon",
-      "version": "0.24.1",
-      "purl": "pkg:cargo/tray-icon@0.24.1",
+      "version": "0.25.1",
+      "purl": "pkg:cargo/tray-icon@0.25.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5774,6 +6348,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/tauri-apps/tray-icon"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tree_magic_mini",
+      "version": "3.2.2",
+      "purl": "pkg:cargo/tree_magic_mini@3.2.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mbrubeck/tree_magic/"
         }
       ]
     },
@@ -5830,101 +6421,6 @@
     },
     {
       "type": "library",
-      "name": "unic-char-property",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/unic-char-property@0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-char-range",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/unic-char-range@0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-common",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/unic-common@0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-ucd-ident",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/unic-ucd-ident@0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unic-ucd-version",
-      "version": "0.9.0",
-      "purl": "pkg:cargo/unic-ucd-version@0.9.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MIT/Apache-2.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-i18n/rust-unic/"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "unicode-ident",
       "version": "1.0.24",
       "purl": "pkg:cargo/unicode-ident@1.0.24",
@@ -5960,8 +6456,8 @@
     {
       "type": "library",
       "name": "url",
-      "version": "2.5.8",
-      "purl": "pkg:cargo/url@2.5.8",
+      "version": "2.5.9",
+      "purl": "pkg:cargo/url@2.5.9",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -5977,8 +6473,8 @@
     {
       "type": "library",
       "name": "urlpattern",
-      "version": "0.3.0",
-      "purl": "pkg:cargo/urlpattern@0.3.0",
+      "version": "0.6.0",
+      "purl": "pkg:cargo/urlpattern@0.6.0",
       "licenses": [
         {
           "expression": "MIT"
@@ -6305,6 +6801,108 @@
     },
     {
       "type": "library",
+      "name": "wayland-backend",
+      "version": "0.3.16",
+      "purl": "pkg:cargo/wayland-backend@0.3.16",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "wayland-client",
+      "version": "0.31.15",
+      "purl": "pkg:cargo/wayland-client@0.31.15",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "wayland-protocols-wlr",
+      "version": "0.3.12",
+      "purl": "pkg:cargo/wayland-protocols-wlr@0.3.12",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "wayland-protocols",
+      "version": "0.32.13",
+      "purl": "pkg:cargo/wayland-protocols@0.32.13",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "wayland-scanner",
+      "version": "0.31.11",
+      "purl": "pkg:cargo/wayland-scanner@0.31.11",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "wayland-sys",
+      "version": "0.31.11",
+      "purl": "pkg:cargo/wayland-sys@0.31.11",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/smithay/wayland-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "web_atoms",
       "version": "0.2.5",
       "purl": "pkg:cargo/web_atoms@0.2.5",
@@ -6334,6 +6932,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "web-time",
+      "version": "1.1.0",
+      "purl": "pkg:cargo/web-time@1.1.0",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/daxpedda/web-time"
         }
       ]
     },
@@ -6391,8 +7006,8 @@
     {
       "type": "library",
       "name": "webview2-com-sys",
-      "version": "0.38.2",
-      "purl": "pkg:cargo/webview2-com-sys@0.38.2",
+      "version": "0.39.1",
+      "purl": "pkg:cargo/webview2-com-sys@0.39.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -6408,8 +7023,8 @@
     {
       "type": "library",
       "name": "webview2-com",
-      "version": "0.38.2",
-      "purl": "pkg:cargo/webview2-com@0.38.2",
+      "version": "0.39.1",
+      "purl": "pkg:cargo/webview2-com@0.39.1",
       "licenses": [
         {
           "expression": "MIT"
@@ -6419,6 +7034,23 @@
         {
           "type": "vcs",
           "url": "https://github.com/wravery/webview2-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "weezl",
+      "version": "0.1.12",
+      "purl": "pkg:cargo/weezl@0.1.12",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/image-rs/weezl"
         }
       ]
     },
@@ -6499,8 +7131,8 @@
     {
       "type": "library",
       "name": "window-vibrancy",
-      "version": "0.6.0",
-      "purl": "pkg:cargo/window-vibrancy@0.6.0",
+      "version": "0.8.1",
+      "purl": "pkg:cargo/window-vibrancy@0.8.1",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -6549,6 +7181,23 @@
     },
     {
       "type": "library",
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_aarch64_gnullvm@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "windows_aarch64_msvc",
       "version": "0.42.2",
       "purl": "pkg:cargo/windows_aarch64_msvc@0.42.2",
@@ -6569,6 +7218,23 @@
       "name": "windows_aarch64_msvc",
       "version": "0.52.6",
       "purl": "pkg:cargo/windows_aarch64_msvc@0.52.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "windows_aarch64_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_aarch64_msvc@0.53.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6617,9 +7283,43 @@
     },
     {
       "type": "library",
+      "name": "windows_i686_gnu",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_gnu@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "windows_i686_gnullvm",
       "version": "0.52.6",
       "purl": "pkg:cargo/windows_i686_gnullvm@0.52.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "windows_i686_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_gnullvm@0.53.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6668,6 +7368,23 @@
     },
     {
       "type": "library",
+      "name": "windows_i686_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_i686_msvc@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "windows_x86_64_gnu",
       "version": "0.42.2",
       "purl": "pkg:cargo/windows_x86_64_gnu@0.42.2",
@@ -6688,6 +7405,23 @@
       "name": "windows_x86_64_gnu",
       "version": "0.52.6",
       "purl": "pkg:cargo/windows_x86_64_gnu@0.52.6",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_gnu@0.53.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6736,6 +7470,23 @@
     },
     {
       "type": "library",
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_gnullvm@0.53.1",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "windows_x86_64_msvc",
       "version": "0.42.2",
       "purl": "pkg:cargo/windows_x86_64_msvc@0.42.2",
@@ -6770,9 +7521,9 @@
     },
     {
       "type": "library",
-      "name": "windows-collections",
-      "version": "0.2.0",
-      "purl": "pkg:cargo/windows-collections@0.2.0",
+      "name": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "purl": "pkg:cargo/windows_x86_64_msvc@0.53.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6787,9 +7538,9 @@
     },
     {
       "type": "library",
-      "name": "windows-core",
-      "version": "0.61.2",
-      "purl": "pkg:cargo/windows-core@0.61.2",
+      "name": "windows-collections",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/windows-collections@0.3.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6822,8 +7573,8 @@
     {
       "type": "library",
       "name": "windows-future",
-      "version": "0.2.1",
-      "purl": "pkg:cargo/windows-future@0.2.1",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/windows-future@0.3.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6873,23 +7624,6 @@
     {
       "type": "library",
       "name": "windows-link",
-      "version": "0.1.3",
-      "purl": "pkg:cargo/windows-link@0.1.3",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-link",
       "version": "0.2.1",
       "purl": "pkg:cargo/windows-link@0.2.1",
       "licenses": [
@@ -6907,25 +7641,8 @@
     {
       "type": "library",
       "name": "windows-numerics",
-      "version": "0.2.0",
-      "purl": "pkg:cargo/windows-numerics@0.2.0",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-result",
-      "version": "0.3.4",
-      "purl": "pkg:cargo/windows-result@0.3.4",
+      "version": "0.3.1",
+      "purl": "pkg:cargo/windows-numerics@0.3.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -6943,23 +7660,6 @@
       "name": "windows-result",
       "version": "0.4.1",
       "purl": "pkg:cargo/windows-result@0.4.1",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/microsoft/windows-rs"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "windows-strings",
-      "version": "0.4.2",
-      "purl": "pkg:cargo/windows-strings@0.4.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -7026,6 +7726,23 @@
     {
       "type": "library",
       "name": "windows-sys",
+      "version": "0.60.2",
+      "purl": "pkg:cargo/windows-sys@0.60.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "windows-sys",
       "version": "0.61.2",
       "purl": "pkg:cargo/windows-sys@0.61.2",
       "licenses": [
@@ -7076,9 +7793,26 @@
     },
     {
       "type": "library",
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "purl": "pkg:cargo/windows-targets@0.53.5",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/microsoft/windows-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "windows-threading",
-      "version": "0.1.0",
-      "purl": "pkg:cargo/windows-threading@0.1.0",
+      "version": "0.2.1",
+      "purl": "pkg:cargo/windows-threading@0.2.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -7111,8 +7845,8 @@
     {
       "type": "library",
       "name": "windows",
-      "version": "0.61.3",
-      "purl": "pkg:cargo/windows@0.61.3",
+      "version": "0.62.2",
+      "purl": "pkg:cargo/windows@0.62.2",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -7212,6 +7946,25 @@
     },
     {
       "type": "library",
+      "name": "wl-clipboard-rs",
+      "version": "0.9.3",
+      "purl": "pkg:cargo/wl-clipboard-rs@0.9.3",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT/Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/YaLTeR/wl-clipboard-rs"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "writeable",
       "version": "0.6.3",
       "purl": "pkg:cargo/writeable@0.6.3",
@@ -7230,8 +7983,8 @@
     {
       "type": "library",
       "name": "wry",
-      "version": "0.55.1",
-      "purl": "pkg:cargo/wry@0.55.1",
+      "version": "0.57.0",
+      "purl": "pkg:cargo/wry@0.57.0",
       "licenses": [
         {
           "expression": "Apache-2.0 OR MIT"
@@ -7275,6 +8028,40 @@
         {
           "type": "vcs",
           "url": "https://github.com/AltF02/x11-rs.git"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "x11rb-protocol",
+      "version": "0.13.2",
+      "purl": "pkg:cargo/x11rb-protocol@0.13.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/psychon/x11rb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "x11rb",
+      "version": "0.13.2",
+      "purl": "pkg:cargo/x11rb@0.13.2",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/psychon/x11rb"
         }
       ]
     },
@@ -7450,13 +8237,47 @@
     },
     {
       "type": "library",
+      "name": "zune-core",
+      "version": "0.5.3",
+      "purl": "pkg:cargo/zune-core@0.5.3",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/etemesi254/zune-image"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zune-jpeg",
+      "version": "0.5.15",
+      "purl": "pkg:cargo/zune-jpeg@0.5.15",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0 OR Zlib"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "@esbuild/aix-ppc64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/aix-ppc64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ=="
+          "content": "XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ=="
         }
       ],
       "licenses": [
@@ -7467,19 +8288,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/android-arm",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/android-arm@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "vCPvzSjpPHEi1siZdlvAlsPxXl7WbOVUBBAowWug4rJHb68Ox8KualB+1ocNvT5fjv6wpkX6o/iEpbDrf68zcg=="
+          "content": "kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg=="
         }
       ],
       "licenses": [
@@ -7490,19 +8311,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/android-arm64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/android-arm64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c0uX9VAUBQ7dTDCjq+wdyGLowMdtR/GoC2U5IYk/7D1H1JYC0qseD7+11iMP2mRLN9RcCMRcjC4YMclCzGwS/A=="
+          "content": "5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A=="
         }
       ],
       "licenses": [
@@ -7513,19 +8334,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/android-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/android-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "D7aPRUUNHRBwHxzxRvp856rjUHRFW1SdQATKXH2hqA0kAZb1hKmi02OpYRacl0TxIGz/ZmXWlbZgjwWYaCakTA=="
+          "content": "O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q=="
         }
       ],
       "licenses": [
@@ -7536,19 +8357,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/darwin-arm64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/darwin-arm64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "DwqXqZyuk5AiWWf3UfLiRDJ5EDd49zg6O9wclZ7kUMv2WRFr4HKjXp/5t8JZ11QbQfUS6/cRCKGwYhtNAY88kQ=="
+          "content": "n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw=="
         }
       ],
       "licenses": [
@@ -7559,19 +8380,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/darwin-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/darwin-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "se/JjF8NlmKVG4kNIuyWMV/22ZaerB+qaSi5MdrXtd6R08kvs2qCN4C09miupktDitvh8jRFflwGFBQcxZRjbw=="
+          "content": "uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw=="
         }
       ],
       "licenses": [
@@ -7582,19 +8403,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/freebsd-arm64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5JcRxxRDUJLX8JXp/wcBCy3pENnCgBR9bN6JsY4OmhfUtIHe3ZW0mawA7+RDAcMLrMIZaf03NlQiX9DGyB8h4g=="
+          "content": "n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw=="
         }
       ],
       "licenses": [
@@ -7605,19 +8426,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/freebsd-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/freebsd-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "J95kNBj1zkbMXtHVH29bBriQygMXqoVQOQYA+ISs0/2l3T9/kj42ow2mpqerRBxDJnmkUDCaQT/dfNXWX/ZZCQ=="
+          "content": "78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg=="
         }
       ],
       "licenses": [
@@ -7628,19 +8449,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-arm",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-arm@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bPb5AHZtbeNGjCKVZ9UGqGwo8EUu4cLq68E95A53KlxAPRmUyYv2D6F0uUI65XisGOL1hBP5mTronbgo+0bFcA=="
+          "content": "XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w=="
         }
       ],
       "licenses": [
@@ -7651,19 +8472,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-arm64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-arm64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ibKvmyYzKsBeX8d8I7MH/TMfWDXBF3db4qM6sy+7re0YXya+K1cem3on9XgdT2EQGMu4hQyZhan7TeQ8XkGp4Q=="
+          "content": "pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug=="
         }
       ],
       "licenses": [
@@ -7674,19 +8495,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-ia32",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-ia32@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "YvjXDqLRqPDl2dvRODYmmhz4rPeVKYvppfGYKSNGdyZkA01046pLWyRKKI3ax8fbJoK5QbxblURkwK/MWY18Tg=="
+          "content": "CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ=="
         }
       ],
       "licenses": [
@@ -7697,19 +8518,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-loong64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-loong64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "uHf1BmMG8qEvzdrzAqg2SIG/02+4/DHB6a9Kbya0XDvwDEKCoC8ZRWI5JJvNdUjtciBGFQ5PuBlpEOXQj+JQSg=="
+          "content": "buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ=="
         }
       ],
       "licenses": [
@@ -7720,19 +8541,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-mips64el",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-mips64el@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "IajOmO+KJK23bj52dFSNCMsz1QP1DqM6cwLUv3W1QwyxkyIWecfafnI555fvSGqEKwjMXVLokcV5ygHW5b3Jbg=="
+          "content": "ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA=="
         }
       ],
       "licenses": [
@@ -7743,19 +8564,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-ppc64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-ppc64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1hHV/Z4OEfMwpLO8rp7CvlhBDnjsC3CttJXIhBi+5Aj5r+MBvy4egg7wCbe//hSsT+RvDAG7s81tAvpL2XAE4w=="
+          "content": "CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ=="
         }
       ],
       "licenses": [
@@ -7766,19 +8587,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-riscv64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-riscv64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2HdXDMd9GMgTGrPWnJzP2ALSokE/0O5HhTUvWIbD3YdjME8JwvSCnNGBnTThKGEB91OZhzrJ4qIIxk/SBmyDDA=="
+          "content": "GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA=="
         }
       ],
       "licenses": [
@@ -7789,19 +8610,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-s390x",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-s390x@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "zus5sxzqBJD3eXxwvjN1yQkRepANgxE9lgOW2qLnmr8ikMTphkjgXu1HR01K4FJg8h1kEEDAqDcZQtbrRnB41A=="
+          "content": "3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg=="
         }
       ],
       "licenses": [
@@ -7812,19 +8633,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/linux-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/linux-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1rYdTpyv03iycF1+BhzrzQJCdOuAOtaqHTWJZCWvijKD2N5Xu0TtVC8/+1faWqcP9iBCWOmjmhoH94dH82BxPQ=="
+          "content": "4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ=="
         }
       ],
       "licenses": [
@@ -7835,19 +8656,42 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/netbsd-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/netbsd-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "Woi2MXzXjMULccIwMnLciyZH4nCIMpWQAs049KEeMvOcNADVxo0UBIQPfSmxB3CWKedngg7sWZdLvLczpe0tLg=="
+          "content": "lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw=="
         }
       ],
       "licenses": [
@@ -7858,19 +8702,42 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/openbsd-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/openbsd-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "HLNNw99xsvx12lFBUwoT8EVCsSvRNDVxNpjZ7bPn947b8gJPzeHWyNVhFsaerc0n3TsbOINvRP2byTZ5LKezow=="
+          "content": "QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw=="
         }
       ],
       "licenses": [
@@ -7881,19 +8748,42 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/sunos-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/sunos-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6+gjmFpfy0BHU5Tpptkuh8+uw3mnrvgs+dSPQXQOv3ekbordwnzTVEb4qnIvQcYXq6gzkyTnoZ9dZG+D4garKg=="
+          "content": "GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g=="
         }
       ],
       "licenses": [
@@ -7904,19 +8794,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/win32-arm64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/win32-arm64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "Z0gOTd75VvXqyq7nsl93zwahcTROgqvuAcYDUr+vOv8uHhNSKROyU961kgtCD1e95IqPKSQKH7tBTslnS3tA8A=="
+          "content": "PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ=="
         }
       ],
       "licenses": [
@@ -7927,19 +8817,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/win32-ia32",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/win32-ia32@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "SWXFF1CL2RVNMaVs+BBClwtfZSvDgtL//G/smwAc5oVK/UPu2Gu9tIaRgFmYFFKrmg3SyAjSrElf0TiJ1v8fYA=="
+          "content": "YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA=="
         }
       ],
       "licenses": [
@@ -7950,19 +8840,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@esbuild/win32-x64",
-      "version": "0.21.5",
-      "purl": "pkg:npm/%40esbuild/win32-x64@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "tQd/1efJuzPC6rCFwEvLtci/xNFcTZknmXs98FYDfGE4wP9ClFV98nyKrzJKVPMhdDnjzLhdUyMX4PsQAPjwIw=="
+          "content": "5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="
         }
       ],
       "licenses": [
@@ -7973,7 +8863,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz"
         }
       ]
     },
@@ -8716,12 +9606,12 @@
     {
       "type": "library",
       "name": "@sveltejs/vite-plugin-svelte-inspector",
-      "version": "3.0.1",
-      "purl": "pkg:npm/%40sveltejs/vite-plugin-svelte-inspector@3.0.1",
+      "version": "5.0.2",
+      "purl": "pkg:npm/%40sveltejs/vite-plugin-svelte-inspector@5.0.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2CKypmj1sM4GE7HjllT7UKmo4Q6L5xFRd7VMGEWhYnZ+wc6AUVU01IBd7yUi6WnFndEwWoMNOd6e8UjoN0nbvQ=="
+          "content": "TZzRTcEtZffICSAoZGkPSl6Etsj2torOVrx6Uw0KpXxrec9Gg6jFWQ60Q3+LmNGfZSxHRCZL7vXVZIWmuV50Ig=="
         }
       ],
       "licenses": [
@@ -8732,19 +9622,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte-inspector/-/vite-plugin-svelte-inspector-3.0.1.tgz"
+          "url": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte-inspector/-/vite-plugin-svelte-inspector-5.0.2.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "@sveltejs/vite-plugin-svelte",
-      "version": "4.0.4",
-      "purl": "pkg:npm/%40sveltejs/vite-plugin-svelte@4.0.4",
+      "version": "6.2.4",
+      "purl": "pkg:npm/%40sveltejs/vite-plugin-svelte@6.2.4",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0ba1RQ/PHen5FGpdSrW7Y3fAMQjrXantECALeOiOdBdzR5+5vPP6HVZRLmZaQL+W8m++o+haIAKq5qT+MiZ7VA=="
+          "content": "ou/d51QSdTyN26D7h6dSpusAKaZkAiGM55/AKYi+9AGZw7q85hElbjK3kEyzXHhLSnRISHOYzVge6x0jRZ7DXA=="
         }
       ],
       "licenses": [
@@ -8755,7 +9645,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-4.0.4.tgz"
+          "url": "https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/-/vite-plugin-svelte-6.2.4.tgz"
         }
       ]
     },
@@ -9060,6 +9950,75 @@
     },
     {
       "type": "library",
+      "name": "@tauri-apps/plugin-clipboard-manager",
+      "version": "2.3.2",
+      "purl": "pkg:npm/%40tauri-apps/plugin-clipboard-manager@2.3.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "CUlb5Hqi2oZbcZf4VUyUH53XWPPdtpw43EUpCza5HWZJwxEoDowFzNUDt1tRUXA8Uq+XPn17Ysfptip33sG4eQ=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@tauri-apps/plugin-clipboard-manager/-/plugin-clipboard-manager-2.3.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@tauri-apps/plugin-dialog",
+      "version": "2.7.2",
+      "purl": "pkg:npm/%40tauri-apps/plugin-dialog@2.7.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "pX0IGm1I3I6wc+zeKYcq1GSqogK6okCNX5fOdaNU5ab1AjGS6l1E5wFNjEb7meg7ZFSp0JUs+0jQGQNyOvLrsg=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@tauri-apps/plugin-dialog/-/plugin-dialog-2.7.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@tauri-apps/plugin-fs",
+      "version": "2.5.1",
+      "purl": "pkg:npm/%40tauri-apps/plugin-fs@2.5.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9Lz+Jopp6QyeEWhlpkMx4R/+P9HgR+AVAI4vOZhlT8Xaymtz8iVI/Ov984/XTqgJz/5gz5NretqPB/XEMS3NhQ=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@tauri-apps/plugin-fs/-/plugin-fs-2.5.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "@tsconfig/svelte",
       "version": "5.0.8",
       "purl": "pkg:npm/%40tsconfig/svelte@5.0.8",
@@ -9244,29 +10203,6 @@
     },
     {
       "type": "library",
-      "name": "debug",
-      "version": "4.4.3",
-      "purl": "pkg:npm/debug@4.4.3",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "deepmerge",
       "version": "4.3.1",
       "purl": "pkg:npm/deepmerge@4.3.1",
@@ -9291,12 +10227,12 @@
     {
       "type": "library",
       "name": "devalue",
-      "version": "5.8.1",
-      "purl": "pkg:npm/devalue@5.8.1",
+      "version": "5.9.3",
+      "purl": "pkg:npm/devalue@5.9.3",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4CXDYRBGqN+57wVJkuXBYmpAVUSg3L6JAQa/DFqm238G73E1wuyc/JhGQJzN7vUf/CMphYau2zXbfWzDR5aTEw=="
+          "content": "xRumYOCUZN/EesqHEU3WOXanOZNvfZFZ/o1AHVFDX1yI0UAkZkOgDXt341CzKoBVIkgQba55/+DjGBKrIoKcHw=="
         }
       ],
       "licenses": [
@@ -9307,19 +10243,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/devalue/-/devalue-5.8.1.tgz"
+          "url": "https://registry.npmjs.org/devalue/-/devalue-5.9.3.tgz"
         }
       ]
     },
     {
       "type": "library",
       "name": "esbuild",
-      "version": "0.21.5",
-      "purl": "pkg:npm/esbuild@0.21.5",
+      "version": "0.28.2",
+      "purl": "pkg:npm/esbuild@0.28.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "mg3OPMV4hXywwpoDxu3Qda5xCKQi+vCTZq8S9J/EpkhB2HzKXq4SNFZE3+NK93JYxc8VMSep+lOUSC/RVKaBqw=="
+          "content": "HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
         }
       ],
       "licenses": [
@@ -9330,7 +10266,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/esbuild/-/esbuild-0.21.5.tgz"
+          "url": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz"
         }
       ]
     },
@@ -9451,29 +10387,6 @@
     },
     {
       "type": "library",
-      "name": "kleur",
-      "version": "4.1.5",
-      "purl": "pkg:npm/kleur@4.1.5",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ=="
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/kleur/-/kleur-4.1.5.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "locate-character",
       "version": "3.0.0",
       "purl": "pkg:npm/locate-character@3.0.0",
@@ -9543,13 +10456,13 @@
     },
     {
       "type": "library",
-      "name": "ms",
-      "version": "2.1.3",
-      "purl": "pkg:npm/ms@2.1.3",
+      "name": "nanoid",
+      "version": "3.3.18",
+      "purl": "pkg:npm/nanoid@3.3.18",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="
+          "content": "DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w=="
         }
       ],
       "licenses": [
@@ -9560,19 +10473,19 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz"
+          "url": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.18.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "name": "nanoid",
-      "version": "3.3.14",
-      "purl": "pkg:npm/nanoid@3.3.14",
+      "name": "obug",
+      "version": "2.2.1",
+      "purl": "pkg:npm/obug@2.2.1",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "U9kYi5bpVMEI31yC8iw4bJJp0avcHXA0W8/wNfLfnvJYzihQo2ZRPYPvpAAd570HAcCBjCTN7vnr+v4StKl1IQ=="
+          "content": "XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="
         }
       ],
       "licenses": [
@@ -9583,7 +10496,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.14.tgz"
+          "url": "https://registry.npmjs.org/obug/-/obug-2.2.1.tgz"
         }
       ]
     },
@@ -9612,13 +10525,13 @@
     },
     {
       "type": "library",
-      "name": "postcss",
-      "version": "8.5.15",
-      "purl": "pkg:npm/postcss@8.5.15",
+      "name": "picomatch",
+      "version": "4.0.7",
+      "purl": "pkg:npm/picomatch@4.0.7",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "FfR8sjd4em2T6fb3I2MwAJU7HWVMr9zba+enmQeeWFfCbm+UOC/0X4DS8XtpUTMwWMGbjKYP7xjfNekzyGmB3A=="
+          "content": "qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="
         }
       ],
       "licenses": [
@@ -9629,7 +10542,30 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.15.tgz"
+          "url": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "postcss",
+      "version": "8.5.23",
+      "purl": "pkg:npm/postcss@8.5.23",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz"
         }
       ]
     },
@@ -9705,12 +10641,12 @@
     {
       "type": "library",
       "name": "source-map-js",
-      "version": "1.2.1",
-      "purl": "pkg:npm/source-map-js@1.2.1",
+      "version": "1.2.2",
+      "purl": "pkg:npm/source-map-js@1.2.2",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA=="
+          "content": "KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="
         }
       ],
       "licenses": [
@@ -9721,7 +10657,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz"
+          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz"
         }
       ]
     },
@@ -9768,6 +10704,29 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/svelte/-/svelte-5.56.3.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "purl": "pkg:npm/tinyglobby@0.2.17",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz"
         }
       ]
     },
@@ -9820,12 +10779,12 @@
     {
       "type": "library",
       "name": "vite",
-      "version": "5.4.21",
-      "purl": "pkg:npm/vite@5.4.21",
+      "version": "7.3.8",
+      "purl": "pkg:npm/vite@7.3.8",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw=="
+          "content": "3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw=="
         }
       ],
       "licenses": [
@@ -9836,7 +10795,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/vite/-/vite-5.4.21.tgz"
+          "url": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz"
         }
       ]
     },
